@@ -6,6 +6,9 @@ npm test
 const { isAC, isTried, getLastSubmissionTime, isCategoryCompleted, isVolumeCompleted, getUserID, getNick, getLastError, getProblemCategories, isProblemsCategory, getCategoryData, getCategoryProblems, getProblemInfo, getProblemSummaryHTML, getProblemRanking, getProblemLevel, getLevelsText, getUserProblemPosition } = require('./getters');
 const levels_dict = require('../data/levels.js');
 
+// Most tests ask the real judge, which sometimes takes more than 10 seconds to find a user
+jest.setTimeout(30000);
+
 global.chrome = {
     storage: {
         local: {
@@ -104,7 +107,7 @@ test('isCategoryCompleted: category 83 of danimania', async () => {
 test('isVolumeCompleted: volume 71 of AperezaC', async () => {
     const ret = await isVolumeCompleted(71, 3428);
     expect(ret).toBe(true);
-}, 10000);
+});
 
 test('isVolumeCompleted: volume 71 of jjjjjjjp022', async () => {
     const ret = await isVolumeCompleted(71, 17715);
@@ -129,12 +132,12 @@ test('getProblemCategories: problem 100', async () => {
 test('isProblemsCategory: category 6', async () => {
     const ret = await isProblemsCategory(6);
     expect(ret).toBe(true);
-}, 10000);
+});
 
 test('isProblemsCategory: category 2', async () => {
     const ret = await isProblemsCategory(2);
     expect(ret).toBe(false);
-}, 10000);
+});
 
 test('getCategoryData: category 6', async () => {
     const ret = await getCategoryData(6);
@@ -223,7 +226,7 @@ test('getLevelsText: stars', async () => {
 test('getUserProblemPosition: problem 727 of AperezaC', async () => {
     const ret = await getUserProblemPosition("AperezaC", 727);
     expect(ret).toBe(1);
-}, 15000); // The judge takes more than 4 seconds to search for a user
+});
 
 // ========================================
 // TESTS PARA getUserProblemPosition
@@ -236,23 +239,23 @@ test('getUserProblemPosition: problem 706 of dopamina', async () => {
     expect(expected).toBeGreaterThan(0);
     const ret = await getUserProblemPosition("dopamina", 706);
     expect(ret).toBe(expected);
-}, 15000);
+});
 
 test('getUserProblemPosition: case insensitive username', async () => {
     const ret1 = await getUserProblemPosition("DOPAMINA", 706);
     const ret2 = await getUserProblemPosition("dopamina", 706);
     expect(ret1).toBe(ret2);
-}, 10000);
+});
 
 test('getUserProblemPosition: non-existent user', async () => {
     const ret = await getUserProblemPosition("user_that_does_not_exist_12345", 100);
     expect(ret).toBeNull();
-}, 10000);
+});
 
 test('getUserProblemPosition: user without submission for problem', async () => {
     const ret = await getUserProblemPosition("elferni", 819);
     expect(ret).toBeNull();
-}, 10000);
+});
 
 // With a simulated judge: the real one takes too long to find several users
 test('getUserProblemPosition: does not read the ranking if the problem is not solved', async () => {
@@ -299,14 +302,14 @@ test('getUserProblemPosition: cache usage (second call should be faster)', async
     expect(ret1).toBeGreaterThan(0);
     // La segunda llamada debería ser más rápida debido al caché
     console.log(`Primera llamada: ${time1}ms, Segunda llamada: ${time2}ms`);
-}, 20000);
+});
 
 test('getUserProblemPosition: username with spaces', async () => {
     const ret = await getUserProblemPosition(" jjjjjjjp022 ", 200);
     expect(ret).toBeGreaterThan(0);
-}, 10000);
+});
 
 test('getUserProblemPosition: fallback when aerdata fails', async () => {
     const ret = await getUserProblemPosition("gustof", 171);
     expect(ret).toBeGreaterThan(0);
-}, 15000);
+});
