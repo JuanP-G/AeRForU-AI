@@ -26,6 +26,7 @@
                 "scripts/getters.js",
                 "scripts/history.js",
                 "scripts/problem_statement_level.js",
+                "scripts/what_next.js",
                 "scripts/home.js"
             ],
             "matches": [

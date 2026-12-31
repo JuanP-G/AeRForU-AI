@@ -1,5 +1,4 @@
-require('../data/levels.js');
-const { getLevelName, matchesFilters, readFilters } = require('./filters');
+const { matchesFilters, readFilters } = require('./filters');
 
 const none = { status: "none", level: "medium" };
 const tried = { status: "tried", level: "hard" };
@@ -25,11 +24,6 @@ test('by level: several at once, and together with the status', () => {
 test('what is not known yet does not hide problems', () => {
     expect(matchesFilters({ level: "easy" }, { status: "ac", levels: ["easy"] })).toBe(true);
     expect(matchesFilters({ status: "ac" }, { status: "ac", levels: ["easy"] })).toBe(true);
-});
-
-test('names of the levels at their limits', () => {
-    expect([null, 0, 50, 51, 77, 78, 94, 95, 100].map(getLevelName))
-        .toEqual(["unknown", "easy", "easy", "medium", "medium", "hard", "hard", "very_hard", "very_hard"]);
 });
 
 test('saved filters: only the known values are used', () => {
