@@ -1,84 +1,89 @@
-# 🚀 AeRForU-AI (Acepta el Reto For You)
+# AeRForU-AI
 
-![Version](https://img.shields.io/badge/version-1.1.0-blue)
-![Platform](https://img.shields.io/badge/platform-Chromium-orange)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-1.1.0-blue)
+![Navegadores](https://img.shields.io/badge/navegadores-Chromium-orange)
 
-**AeRForU-AI** es una extensión de navegador diseñada para potenciar tu entrenamiento en [aceptaelreto.com](https://aceptaelreto.com).
+Extensión de navegador para [Acepta el Reto](https://aceptaelreto.com). Te dice qué problemas has hecho, lo difícil que es cada uno y cuál te conviene hacer ahora.
 
-Transforma la plataforma añadiendo estadísticas, niveles de dificultad y herramientas de productividad que no están disponibles de forma nativa. Compatible con navegadores basados en Chromium (**Google Chrome, Edge, Brave, Opera**, etc.).
+Funciona en Google Chrome, Edge, Brave, Opera y el resto de navegadores basados en Chromium. Más información en [la web](https://aerforu-web.netlify.app/).
 
-> Está basada en [**AeRForU**](https://github.com/Jaimepas77/AeRForU), la extensión original de Jaime Pastrana García, que sigue su propio camino.
+> Parte de [**AeRForU**](https://github.com/Jaimepas77/AeRForU), la extensión original de Jaime Pastrana García, y se publica con su permiso.
 
-### ¿Cuál instalo?
+![Listado de problemas con los resueltos en verde, el nivel de cada uno y los botones para filtrar](images/listado.webp)
+
+## Lo que añade a la original
+
+### ¿Qué hago ahora?
+
+Un botón en la portada te propone cuatro problemas sin resolver y te dice por qué: uno que dejaste a medias, dos de temas que casi no has tocado y uno un poco más difícil de lo que sueles hacer.
+
+![Panel con cuatro problemas propuestos y el motivo de cada uno](images/que-hago-ahora.webp)
+
+### Filtros en los listados
+
+Elige qué problemas quieres ver por estado (no hechos, intentados o hechos) y por nivel. Cada botón dice cuántos hay, y los filtros se mantienen al cambiar de volumen.
+
+![Listado filtrado por problemas no hechos de nivel medio](images/filtros.webp)
+
+### Problemas hechos, al instante
+
+Guarda en tu navegador un resumen de tus envíos y después solo pide los nuevos. Un volumen pasa de unas 150 peticiones a una sola.
+
+### Niveles que se mantienen al día
+
+Los niveles se calculan con los datos públicos de Acepta el Reto y se renuevan cada semana, sin que tengas que actualizar la extensión. Incluyen los problemas nuevos; un asterisco avisa de que el nivel aún es provisional. [Cómo se calculan](tools/levels/README.md).
+
+## Todo lo que incluye
+
+| Dónde | Qué añade |
+|---|---|
+| Portada | «¿Qué hago ahora?» y un botón de problema aleatorio |
+| Listados | Hechos en verde, intentados en rojo con su veredicto, nivel y filtros |
+| Enunciado | Nivel, categorías y problemas similares |
+| Estadísticas | Nivel del problema y tu posición actual en la clasificación |
+| Perfil | Nivel y fecha de cada problema resuelto, y enlace a [AeR Stats](https://aer.lluiscab.net/) |
+| Panel de la extensión | Colores, ajustes y descarga del código de todos tus envíos aceptados |
+
+## ¿Cuál instalo?
 
 | | [AeRForU](https://github.com/Jaimepas77/AeRForU) | AeRForU-AI |
 |---|---|---|
 | Autor | Jaime Pastrana García | JuanP-G, a partir de la de Jaime |
-| Niveles de dificultad | Lista fija | Recalculados cada semana |
-| Problemas hechos e intentados | Se consultan uno a uno | Al instante, con tu historial guardado |
-| Filtros y «¿Qué hago ahora?» | No | Sí |
+| Niveles | Lista fija, hasta el problema 826 | También los problemas nuevos, renovados cada semana |
+| Problemas hechos e intentados | Se consultan uno a uno | Al instante |
+| Filtros en los listados | No | Sí |
+| «¿Qué hago ahora?» | No | Sí |
 
-Instala **solo una**: con las dos activas, las columnas y los colores salen repetidos. Cada una avisa de sus propias versiones nuevas.
+Instala **solo una**: con las dos activas, las columnas y los colores salen repetidos.
 
----
+## Instalación
 
-## ✨ Funcionalidades Principales
+Todavía no está en la Chrome Web Store, así que se instala a mano:
 
-Mejoramos tu experiencia de usuario (UX) con las siguientes herramientas:
+1. [Descarga el ZIP](https://github.com/JuanP-G/AeRForU-AI/archive/refs/heads/main.zip) y descomprímelo en una carpeta que no vayas a borrar.
+2. Abre `chrome://extensions` (en Edge, `edge://extensions`).
+3. Activa el **modo de desarrollador**, arriba a la derecha.
+4. Pulsa **Cargar descomprimida** y elige la carpeta.
 
-### 🧠 Entrenamiento Inteligente
-* **📊 Dificultad Visible:** Visualiza el nivel de dificultad directamente en la [lista de problemas](https://aceptaelreto.com/problems/volumes.php/?vol=71) y en tu perfil. ¡Se acabó entrar uno por uno! Los niveles se recalculan cada semana con los datos de la propia web ([cómo se calculan](tools/levels/README.md)); un asterisco indica que aún es provisional.
-* **🏷️ Categorías y Etiquetas:** Desplegable con las categorías (grafos, DP, ad-hoc) en la página del enunciado.
-* **💡 Problemas Similares:** Sugerencias automáticas de problemas parecidos para reforzar tu aprendizaje.
+**Para actualizar:** la extensión avisa cuando hay una versión nueva. Descarga el ZIP, sustituye los archivos de la carpeta y pulsa el botón de recargar en la página de extensiones.
 
-### ⚡ Productividad y Gestión
-* **✅ Rastreo de Progreso:** Marcado visual claro de problemas **Resueltos (AC)** e **Intentados** en los listados, al instante: tu historial se guarda en el navegador y solo se piden los envíos nuevos.
-* **🔎 Filtros en los Listados:** Muestra solo los problemas que te interesan, combinando estado (no hechos, intentados o hechos) y nivel de dificultad.
-* **💾 Backup de Código:** Descarga en un clic todo el código de tus envíos con resultado *Accepted*.
-* **🧭 ¿Qué hago ahora?:** Un botón en la portada te propone cuatro problemas según lo que ya has resuelto (uno que dejaste a medias, dos de temas que casi no has tocado y uno un poco más difícil) y te dice por qué.
-* **🎲 Modo Exploración:** Botón para saltar a problemas aleatorios desde la página de inicio.
-* **🔗 Enlaces Rápidos:** Acceso directo a las estadísticas de [*AER Stats*](https://aer.lluiscab.net/).
+## Privacidad
 
-## 📸 Capturas de Pantalla
+- El resumen de tus envíos se guarda solo en tu navegador, y la extensión no guarda tus contraseñas.
+- Consulta tres sitios: Acepta el Reto, GitHub (niveles y versión nueva) y AeR Stats, al que pide tu posición con tu nick.
+- El código de tus envíos se descarga directamente a tu ordenador.
 
-https://youtu.be/G-cCFW14NPo
-| Listado de problemas | Enunciado |
-|:---:|:---:|
-| ![Lista](/images/example_list.png) | ![Enunciado](/images/example_statement.png) |
----
+## Problemas conocidos
 
-## 🔒 Privacidad y Seguridad
-Esta extensión es de **código abierto** y funciona completamente en local.
-* No enviamos tus datos a servidores externos.
-* Tu código fuente se descarga directamente a tu ordenador.
-* No almacenamos tus contraseñas.
+- **La primera visita tarda un poco más**, porque lee todo tu historial.
+- **La descarga de envíos falla** si no has iniciado sesión con «Recordarme» marcado o si la sesión ha caducado.
+- **La posición en la clasificación puede tardar** en problemas que ha resuelto mucha gente.
 
----
+## Contribuir
 
-## ⚙️ Instalación Manual
+Los errores y las ideas, en [Issues](https://github.com/JuanP-G/AeRForU-AI/issues). Si quieres proponer un cambio, haz un fork, crea una rama y abre un pull request. Antes, pasa las pruebas:
 
-Actualmente, la extensión no se encuentra en la Chrome Web Store, por lo que la instalación se realiza en "Modo Desarrollador". Es seguro y rápido:
-
-1.  **Descarga:** Baja el código fuente (botón `Code` > `Download ZIP`) y descomprímelo en una carpeta.
-2.  **Abre Extensiones:** En tu navegador, ve a `chrome://extensions` (o `edge://extensions`).
-3.  **Activa Developer Mode:** En la esquina superior derecha, activa el interruptor "Modo de desarrollador".
-4.  **Carga la Extensión:** Pulsa el botón **"Cargar descomprimida"** (Load Unpacked) y selecciona la carpeta que descomprimiste en el paso 1.
-
-> **Nota para actualizar:** Para obtener nuevas versiones, simplemente descarga el nuevo ZIP y reemplaza los archivos en la carpeta de instalación. Luego pulsa el botón de "recargar" en la pestaña de extensiones.
-
----
-
-## 🐛 Errores Conocidos y FAQ
-
-* **Lentitud en la carga:** La extensión funciona más rápido si tu **Nombre de perfil** coincide exactamente con tu **Nick** en la plataforma.
-* **Fallo al descargar envíos:** Asegúrate de tener la sesión iniciada y marcada la opción "Recordarme". Si la cookie de sesión caduca, la descarga fallará.
-
-## 🤝 Contribuir
-¿Tienes una idea para mejorar AeRForU-AI?
-1.  Haz un Fork del repositorio.
-2.  Crea una rama con tu funcionalidad (`git checkout -b feature/AmazingFeature`).
-3.  Abre un Pull Request.
-
-Si encuentras un bug, por favor repórtalo en la sección de [Issues](https://github.com/JuanP-G/AeRForU-AI/issues).
-
----
+```bash
+npm install
+npm test
+```
