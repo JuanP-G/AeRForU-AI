@@ -272,6 +272,10 @@ async function getProblemSummaryHTML(problemId) {
 
         // 2. Elements between .limits and the <h2> "Entrada"
         const limits = doc.querySelector(".limits");
+        if (limits === null) {
+            // The statement of the newest problems (859 on) is not in the page: the judge's own script writes it
+            return `${titleHtml}\n<p class="text-center"><a href="${problem_summary_url}">Abrir el problema para leer el enunciado</a></p>`;
+        }
         const targetTitle = doc.querySelector("h2#inputDescription") || 
                             Array.from(doc.querySelectorAll("h2"))
                                 .find(h => h.textContent.trim() === "Entrada");
