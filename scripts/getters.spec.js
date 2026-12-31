@@ -8,6 +8,8 @@ const levels_dict = require('../data/levels.js');
 
 // Most tests ask the real judge, which sometimes takes more than 10 seconds to find a user
 jest.setTimeout(30000);
+// Now and then it does not answer at all: try again before failing
+jest.retryTimes(2, { logErrorsBeforeRetry: true });
 
 global.chrome = {
     storage: {
