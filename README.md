@@ -1,11 +1,24 @@
-# 🚀 AeRForU (Acepta el Reto For You)
+# 🚀 AeRForU-AI (Acepta el Reto For You)
 
-![Version](https://img.shields.io/badge/version-1.0.14-blue)
+![Version](https://img.shields.io/badge/version-1.1.0-blue)
 ![Platform](https://img.shields.io/badge/platform-Chromium-orange)
 
-**AeRForU** es una extensión de navegador diseñada para potenciar tu entrenamiento en [aceptaelreto.com](https://aceptaelreto.com).
+**AeRForU-AI** es una extensión de navegador diseñada para potenciar tu entrenamiento en [aceptaelreto.com](https://aceptaelreto.com).
 
 Transforma la plataforma añadiendo estadísticas, niveles de dificultad y herramientas de productividad que no están disponibles de forma nativa. Compatible con navegadores basados en Chromium (**Google Chrome, Edge, Brave, Opera**, etc.).
+
+> Está basada en [**AeRForU**](https://github.com/Jaimepas77/AeRForU), la extensión original de Jaime Pastrana García, que sigue su propio camino.
+
+### ¿Cuál instalo?
+
+| | [AeRForU](https://github.com/Jaimepas77/AeRForU) | AeRForU-AI |
+|---|---|---|
+| Autor | Jaime Pastrana García | JuanP-G, a partir de la de Jaime |
+| Niveles de dificultad | Lista fija | Recalculados cada semana |
+| Problemas hechos e intentados | Se consultan uno a uno | Al instante, con tu historial guardado |
+| Filtros y «¿Qué hago ahora?» | No | Sí |
+
+Instala **solo una**: con las dos activas, las columnas y los colores salen repetidos. Cada una avisa de sus propias versiones nuevas.
 
 ---
 
@@ -61,11 +74,11 @@ Actualmente, la extensión no se encuentra en la Chrome Web Store, por lo que la
 * **Fallo al descargar envíos:** Asegúrate de tener la sesión iniciada y marcada la opción "Recordarme". Si la cookie de sesión caduca, la descarga fallará.
 
 ## 🤝 Contribuir
-¿Tienes una idea para mejorar AeRForU?
+¿Tienes una idea para mejorar AeRForU-AI?
 1.  Haz un Fork del repositorio.
 2.  Crea una rama con tu funcionalidad (`git checkout -b feature/AmazingFeature`).
 3.  Abre un Pull Request.
 
-Si encuentras un bug, por favor repórtalo en la sección de [Issues](https://github.com/Jaimepas77/AeRForU/issues).
+Si encuentras un bug, por favor repórtalo en la sección de [Issues](https://github.com/JuanP-G/AeRForU-AI/issues).
 
 ---

@@ -18,16 +18,18 @@ jobs:
     - run: npm install
     - run: npm test
 
-    - name: Create AeRForU ZIP
+    - name: Create AeRForU-AI ZIP
+      id: package
       run: |
         mkdir build
-        zip -r build/AeRForU.zip data popup images scripts manifest.json README.md
+        zip -r build/AeRForU-AI.zip data popup images lib scripts manifest.json README.md -x '*.spec.js'
+        echo "version=$(node -p "require('./manifest.json').version")" >> "$GITHUB_OUTPUT"
 
     - name: Upload release asset
       uses: softprops/action-gh-release@v2
       with:
-        tag_name: v1.0.${{ github.run_number }}
-        name: AeRForU Build ${{ github.run_number }}
-        files: build/AeRForU.zip
+        tag_name: v${{ steps.package.outputs.version }}
+        name: AeRForU-AI ${{ steps.package.outputs.version }}
+        files: build/AeRForU-AI.zip
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

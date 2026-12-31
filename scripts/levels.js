@@ -1,7 +1,7 @@
 // Keeps the difficulty levels up to date without having to update the extension.
 // data/levels.js comes with the extension and always works; a newer copy is downloaded once a day at most.
 
-const LEVELS_URL = "https://raw.githubusercontent.com/JuanP-G/AeRForU/main/data/levels.json";
+const LEVELS_URL = "https://raw.githubusercontent.com/JuanP-G/AeRForU-AI/main/data/levels.json";
 const LEVELS_CHECK_INTERVAL = 24 * 60 * 60 * 1000;
 
 function areValidLevels(data) {

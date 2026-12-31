@@ -2,13 +2,12 @@ async function checkVersion() {
     const manifest = chrome.runtime.getManifest();
     const currentVersion = manifest.version;
     
-    //https://raw.githubusercontent.com/Jaimepas77/AeRForU/refs/heads/main/manifest.json
-    const response = await fetch('https://raw.githubusercontent.com/Jaimepas77/AeRForU/refs/heads/main/manifest.json', { cache: 'no-store' });
+    const response = await fetch('https://raw.githubusercontent.com/JuanP-G/AeRForU-AI/main/manifest.json', { cache: 'no-store' });
     if (response.ok) {
         const latestManifest = await response.json();
         const latestVersion = latestManifest.version;
 
-        if (currentVersion !== latestVersion) {
+        if (isNewerVersion(latestVersion, currentVersion)) {
             // Notify the user about the new version
             console.log(`New version available: ${latestVersion}`);
             
@@ -17,8 +16,8 @@ async function checkVersion() {
             notification.id = 'version-notification';
             notification.className = 'notification hidden';
             notification.innerHTML = `
-                <p>A new version of AeRForU is available!</p>
-                <a href="https://github.com/Jaimepas77/AeRForU" target="_blank">Get it now</a>
+                <p>A new version of AeRForU-AI is available!</p>
+                <a href="https://github.com/JuanP-G/AeRForU-AI" target="_blank">Get it now</a>
                 <button id="close-notification" class="close-btn">x</button>
             `;
             document.body.prepend(notification);

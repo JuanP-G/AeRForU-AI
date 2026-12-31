@@ -1,9 +1,9 @@
 {
     "manifest_version": 3,
-    "name": "Acepta el Reto for u!",
-    "author": "Jaime Pastrana García",
-    "description": "Chrome extension to highlight solved problems on aceptaelreto.com",
-    "version": "1.0.14",
+    "name": "AeRForU-AI",
+    "author": "JuanP-G, based on AeRForU by Jaime Pastrana García",
+    "description": "Levels, filters and suggestions for aceptaelreto.com. Based on AeRForU, by Jaime Pastrana García",
+    "version": "1.1.0",
     "action": {
         "default_popup": "popup/hello.html",
         "default_icon": {
@@ -12,7 +12,7 @@
             "48": "images/icon48.png",
             "128": "images/icon128.png"
         },
-        "default_title": "AeRForU"
+        "default_title": "AeRForU-AI"
     },
     "background": {
         "service_worker": "scripts/background.js"
@@ -41,6 +41,7 @@
                 "scripts/history.js",
                 "scripts/filters.js",
                 "scripts/content.js",
+                "scripts/utils/version.js",
                 "scripts/update.js"
             ],
             "matches": [
@@ -99,6 +100,7 @@
         },
         {
             "js": [
+                "scripts/utils/version.js",
                 "scripts/update.js"
             ],
             "matches": [
