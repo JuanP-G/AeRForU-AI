@@ -175,6 +175,7 @@ async function showLevel(problem_level=null) {
     // Progress bar display and color coding
     const cell = body.children[0].children[3];
     createProgressBar(cell, problem_level, true);
+    cell.title = getLevelTitle(new URLSearchParams(window.location.search).get("id"), problem_level);
 }
 
 async function updatePosition(position) {

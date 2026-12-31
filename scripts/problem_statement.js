@@ -45,6 +45,7 @@ async function showLevel() {
         margin-top: -10px;
     `;
     
+    level_div.title = getLevelTitle(problem_id, problem_level);
     exercise_div.insertBefore(level_div, exercise_div.children[0]);
     
     // Create progress bar with initial 0 value, then animate to actual value

@@ -211,7 +211,7 @@ async function setLevel(problem) {
     const problem_level = await getProblemLevel(problemId);
 
     problem.children[2].style.fontWeight = "bold";
-    problem.children[2].title = problem_level;
+    problem.children[2].title = getLevelTitle(problemId, problem_level);
     let level_texts = await getLevelsText(SHOW_LEVEL_TEXT);
 
     if (problem_level == null) {
@@ -239,6 +239,7 @@ async function setLevel(problem) {
         problem.children[2].style.textAlign = "center";
         problem.children[2].style.color = "purple";
     }
+    if (isProvisionalLevel(problemId)) problem.children[2].innerText += "*";
 
     return problem_level;
 }

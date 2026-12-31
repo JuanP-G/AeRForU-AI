@@ -43,6 +43,7 @@ async function showLevel() {
         margin-top: 0px;
     `;
     
+    level_div.title = getLevelTitle(problem_id, problem_level);
     exercise_div.insertBefore(level_div, exercise_div.children[0]);
     
     // Create progress bar with initial 0 value, then animate to actual value
@@ -91,6 +92,7 @@ async function insertNewProblemButton() {
 async function getRandomProblem(notSolvedByUser=true) {
     // Get a random problem ID from the ones with level data
     // levels_dict is a dict with problem IDs as keys
+    await levelsReady;
     const problemIds = Object.keys(levels_dict);
 
     let randomIndex = Math.floor(Math.random() * problemIds.length);

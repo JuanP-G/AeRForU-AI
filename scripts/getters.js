@@ -296,7 +296,8 @@ async function getProblemRanking(problemId, start=1, size=20) {
 }
 
 async function getProblemLevel(problemId) {
-    return levels_dict[problemId] || null;
+    if (typeof levelsReady !== "undefined") await levelsReady; // Not loaded in the tests
+    return levels_dict[problemId] ?? null;
 }
 
 async function getLevelsText(type=1) {

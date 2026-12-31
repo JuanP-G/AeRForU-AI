@@ -21,6 +21,7 @@
         {
             "js": [
                 "data/levels.js",
+                "scripts/levels.js",
                 "data/icons.js",
                 "scripts/getters.js",
                 "scripts/problem_statement_level.js",
@@ -33,6 +34,7 @@
         {
             "js": [
                 "data/levels.js",
+                "scripts/levels.js",
                 "scripts/getters.js",
                 "scripts/content.js",
                 "scripts/update.js"
@@ -44,6 +46,7 @@
         {
             "js": [
                 "data/levels.js",
+                "scripts/levels.js",
                 "data/icons.js",
                 "scripts/utils/transformers.js",
                 "scripts/getters.js",
@@ -56,6 +59,7 @@
         {
             "js": [
                 "data/levels.js",
+                "scripts/levels.js",
                 "scripts/getters.js",
                 "scripts/problem_statement_categories.js",
                 "scripts/problem_statement_recommendations.js",
@@ -69,6 +73,7 @@
         {
             "js": [
                 "data/levels.js",
+                "scripts/levels.js",
                 "scripts/utils/transformers.js",
                 "scripts/getters.js",
                 "scripts/problem_statement_level.js",

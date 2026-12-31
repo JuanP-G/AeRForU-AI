@@ -14,7 +14,7 @@ Transforma la plataforma añadiendo estadísticas, niveles de dificultad y herra
 Mejoramos tu experiencia de usuario (UX) con las siguientes herramientas:
 
 ### 🧠 Entrenamiento Inteligente
-* **📊 Dificultad Visible:** Visualiza el nivel de dificultad directamente en la [lista de problemas](https://aceptaelreto.com/problems/volumes.php/?vol=71) y en tu perfil. ¡Se acabó entrar uno por uno!
+* **📊 Dificultad Visible:** Visualiza el nivel de dificultad directamente en la [lista de problemas](https://aceptaelreto.com/problems/volumes.php/?vol=71) y en tu perfil. ¡Se acabó entrar uno por uno! Los niveles se recalculan cada semana con los datos de la propia web ([cómo se calculan](tools/levels/README.md)); un asterisco indica que aún es provisional.
 * **🏷️ Categorías y Etiquetas:** Desplegable con las categorías (grafos, DP, ad-hoc) en la página del enunciado.
 * **💡 Problemas Similares:** Sugerencias automáticas de problemas parecidos para reforzar tu aprendizaje.
 
