@@ -63,6 +63,7 @@ async function showRecommendations() {
         }
     }
 
+    await levelsReady;
     level_act = levels_dict[problemId] || null;
 
     // Sort problems by count in descending order

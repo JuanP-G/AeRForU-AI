@@ -17,6 +17,8 @@ chrome.storage.local.get(['SHOW_LEVEL'], function(data) {
     const urlParams = new URLSearchParams(window.location.search);
     const problem_id = urlParams.get('id');
 
+    insertAeRStatsURL(problem_id);
+
     let problem_level = await getProblemLevel(problem_id);
 
     addRankingBtn();
@@ -35,6 +37,20 @@ chrome.storage.local.get(['SHOW_LEVEL'], function(data) {
         updatePosition(user_position);
     }
 })();
+
+async function insertAeRStatsURL(problem_id) {
+    // If problemId is not a valid id, return
+    if (problem_id === null || problem_id === undefined) return;
+
+    // Insert the AeR stats URL next to the profile header
+    const profileHeader = document.querySelector('h1');
+    const statsURL = `https://aer.lluiscab.net/problem/${problem_id}`;
+    const iconSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-box-arrow-up-right" viewBox="0 0 16 16" style="vertical-align: middle;">
+        <path fill-rule="evenodd" d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5z"/>
+        <path fill-rule="evenodd" d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0v-5z"/>
+    </svg>`;
+    profileHeader.innerHTML += ` <a href="${statsURL}" target="_blank" title="AER Stats">${iconSVG}</a>`;
+}
 
 async function addRankingBtn() {
     const urlParams = new URLSearchParams(window.location.search);
@@ -104,12 +120,7 @@ async function loadMoreRankings() {
         data.submission.forEach(entry => {
             const row = document.createElement("tr");
             const submissionDate = new Date(entry.submissionDate);
-            const formattedDate = submissionDate.getFullYear() + '-' +
-                ('0' + (submissionDate.getMonth() + 1)).slice(-2) + '-' +
-                ('0' + submissionDate.getDate()).slice(-2) + ' ' +
-                ('0' + submissionDate.getHours()).slice(-2) + ':' +
-                ('0' + submissionDate.getMinutes()).slice(-2) + ':' +
-                ('0' + submissionDate.getSeconds()).slice(-2);
+            const formattedDate = dateToString(submissionDate);
 
             const language = entry.language === "CPP" ? "C++" : entry.language === "JAVA" ? "Java" : entry.language;
 
@@ -163,79 +174,8 @@ async function showLevel(problem_level=null) {
 
     // Progress bar display and color coding
     const cell = body.children[0].children[3];
-    createProgressBar(cell, problem_level);
-}
-
-function createProgressBar(cell, problem_level=null) {
-    cell.innerHTML = ''; // Clear the cell
-
-    const progressContainer = document.createElement("div");
-    progressContainer.style.cssText = `
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        padding: 4px;
-    `;
-
-    // Create level number display
-    const levelNumber = document.createElement("div");
-    levelNumber.innerText = problem_level !== null ? problem_level : "?";
-    levelNumber.style.cssText = `
-        font-weight: bold;
-        text-align: center;
-        font-size: 14px;
-    `;
-
-    // Create progress bar
-    const progressBar = document.createElement("div");
-    progressBar.style.cssText = `
-        width: 100%;
-        height: 6px;
-        background-color: #e0e0e0;
-        border-radius: 3px;
-        overflow: hidden;
-        box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
-    `;
-
-    // Create progress fill
-    const progressFill = document.createElement("div");
-    progressFill.style.cssText = `
-        height: 100%;
-        border-radius: 3px;
-        transition: width 0.3s ease;
-    `;
-
-    // Determine color and width based on level
-    if (problem_level == null) {
-        progressFill.style.width = "0%";
-        progressFill.style.backgroundColor = "#999999";
-        levelNumber.style.color = "gray";
-    }
-    else if (problem_level <= LEVEL_EASY) {
-        progressFill.style.width = `${problem_level}%`;
-        progressFill.style.backgroundColor = "#4caf50";
-        levelNumber.style.color = "#4caf50";
-    }
-    else if (problem_level <= LEVEL_MEDIUM) {
-        progressFill.style.width = `${problem_level}%`;
-        progressFill.style.backgroundColor = "#ff9800";
-        levelNumber.style.color = "#ff9800";
-    }
-    else if (problem_level < LEVEL_HARD) {
-        progressFill.style.width = `${problem_level}%`;
-        progressFill.style.backgroundColor = "#f44336";
-        levelNumber.style.color = "#f44336";
-    }
-    else { // problem_level >= LEVEL_HARD
-        progressFill.style.width = `${problem_level}%`;
-        progressFill.style.backgroundColor = "#9c27b0";
-        levelNumber.style.color = "#9c27b0";
-    }
-
-    progressBar.appendChild(progressFill);
-    progressContainer.appendChild(levelNumber);
-    progressContainer.appendChild(progressBar);
-    cell.appendChild(progressContainer);
+    createProgressBar(cell, problem_level, true);
+    cell.title = getLevelTitle(new URLSearchParams(window.location.search).get("id"), problem_level);
 }
 
 async function updatePosition(position) {

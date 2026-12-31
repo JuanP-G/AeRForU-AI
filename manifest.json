@@ -3,7 +3,7 @@
     "name": "Acepta el Reto for u!",
     "author": "Jaime Pastrana García",
     "description": "Chrome extension to highlight solved problems on aceptaelreto.com",
-    "version": "1.0.13",
+    "version": "1.0.14",
     "action": {
         "default_popup": "popup/hello.html",
         "default_icon": {
@@ -21,6 +21,20 @@
         {
             "js": [
                 "data/levels.js",
+                "scripts/levels.js",
+                "data/icons.js",
+                "scripts/getters.js",
+                "scripts/problem_statement_level.js",
+                "scripts/home.js"
+            ],
+            "matches": [
+                "*://aceptaelreto.com/"
+            ]
+        },
+        {
+            "js": [
+                "data/levels.js",
+                "scripts/levels.js",
                 "scripts/getters.js",
                 "scripts/content.js",
                 "scripts/update.js"
@@ -32,6 +46,9 @@
         {
             "js": [
                 "data/levels.js",
+                "scripts/levels.js",
+                "data/icons.js",
+                "scripts/utils/transformers.js",
                 "scripts/getters.js",
                 "scripts/profile.js"
             ],
@@ -42,9 +59,11 @@
         {
             "js": [
                 "data/levels.js",
+                "scripts/levels.js",
                 "scripts/getters.js",
                 "scripts/problem_statement_categories.js",
                 "scripts/problem_statement_recommendations.js",
+                "scripts/problem_statement_level.js",
                 "scripts/problem_statement.js"
             ],
             "matches": [
@@ -54,7 +73,10 @@
         {
             "js": [
                 "data/levels.js",
+                "scripts/levels.js",
+                "scripts/utils/transformers.js",
                 "scripts/getters.js",
+                "scripts/problem_statement_level.js",
                 "scripts/problem_stats.js"
             ],
             "matches": [

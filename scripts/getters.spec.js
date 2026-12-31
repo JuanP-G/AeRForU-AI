@@ -3,7 +3,7 @@ To run the tests, use this command in the root folder of the project:
 npm test
 */
 
-const { isAC, isTried, isCategoryCompleted, isVolumeCompleted, getUserID, getNick, getLastError, getProblemCategories, isProblemsCategory, getCategoryData, getCategoryProblems, getProblemInfo, getProblemLevel, getLevelsText, getUserProblemPosition } = require('./getters');
+const { isAC, isTried, getLastSubmissionTime, isCategoryCompleted, isVolumeCompleted, getUserID, getNick, getLastError, getProblemCategories, isProblemsCategory, getCategoryData, getCategoryProblems, getProblemInfo, getProblemSummaryHTML, getProblemRanking, getProblemLevel, getLevelsText, getUserProblemPosition } = require('./getters');
 const levels_dict = require('../data/levels.js');
 
 global.chrome = {
@@ -68,6 +68,17 @@ test('isTried: problem 331 of elferni', async () => {
 test('isTried: problem 332 of elferni', async () => {
     const ret = await isTried(332, 8);
     expect(ret).toBe(false);
+});
+
+test('getLastSubmissionTime: problem 116 of karel-the-robot', async () => {
+    const ret = await getLastSubmissionTime(116, 935);
+    expect(ret).toBeInstanceOf(Date);
+    expect(ret).toStrictEqual(new Date("2019-01-18T13:02:31Z"));
+});
+
+test('getLastSubmissionTime: problem 332 of elferni', async () => {
+    const ret = await getLastSubmissionTime(332, 8);
+    expect(ret).toBeNull();
 });
 
 test('isCategoryCompleted: category 155 of jjjjjjjp022', async () => {
@@ -142,6 +153,31 @@ test('getProblemInfo: problem 100', async () => {
     expect(ret.title).toBe("Constante de Kaprekar");
 });
 
+/*
+jsdom v21 is the last version that supports this kind of import in CommonJS.
+From v22 onwards, jsdom only supports ESM modules.
+jsdom is only needed for the getProblemSummaryHTML tests.
+*/
+const { JSDOM } = require("jsdom");
+global.DOMParser = new JSDOM().window.DOMParser;
+test('getProblemSummaryHTML: problem 100', async () => {
+    const ret = await getProblemSummaryHTML(100);
+    expect(ret).toContain("<h1>Constante de Kaprekar</h1>");
+    expect(ret).toContain("curiosa característica del número 6174");
+});
+
+test('getProblemSummaryHTML: non existing problem', async () => {
+    const ret = await getProblemSummaryHTML(1);
+    expect(ret).toBeNull();
+});
+
+test('getProblemRanking: problem 116', async () => {
+    const ret = await getProblemRanking(116);
+    expect(ret.nextLink).toBeDefined();
+    expect(ret.submission.length).toBe(20);
+    expect(ret.submission[0].user.nick).toBe("Messerschmitt");
+});
+
 test('getProblemLevel: problem 116', async () => {
     const ret = await getProblemLevel(116);
     expect(ret).toBeLessThan(25);
@@ -178,19 +214,23 @@ test('getLevelsText: stars', async () => {
     expect(ret.hard).toBe("★★★");
 });
 
-test('getUserProblemPosition: problem 706 of dopamina', async () => {
-    const ret = await getUserProblemPosition("dopamina", 706);
+test('getUserProblemPosition: problem 727 of AperezaC', async () => {
+    const ret = await getUserProblemPosition("AperezaC", 727);
     expect(ret).toBe(1);
-});
+}, 15000); // The judge takes more than 4 seconds to search for a user
 
 // ========================================
 // TESTS PARA getUserProblemPosition
 // ========================================
 
-test('getUserProblemPosition: problem 706 of dopamina (rank 1)', async () => {
+test('getUserProblemPosition: problem 706 of dopamina', async () => {
+    // The ranking changes when somebody sends a faster solution
+    const { submission } = await getProblemRanking(706);
+    const expected = submission.findIndex(s => s.user.nick === "dopamina") + 1;
+    expect(expected).toBeGreaterThan(0);
     const ret = await getUserProblemPosition("dopamina", 706);
-    expect(ret).toBe(1);
-}, 10000);
+    expect(ret).toBe(expected);
+}, 15000);
 
 test('getUserProblemPosition: case insensitive username', async () => {
     const ret1 = await getUserProblemPosition("DOPAMINA", 706);

@@ -39,6 +39,22 @@ async function isTried(problemId, userID) {
     return submissions.submission.length !== 0;
 }
 
+async function getLastSubmissionTime(problemId, userID) {
+    // Search for an AC submission
+    let problem_submissions_url = "https://aceptaelreto.com/ws/user/${userID}/submissions/problem/${problemId}";
+    problem_submissions_url = problem_submissions_url.replace("${userID}", userID);
+    problem_submissions_url = problem_submissions_url.replace("${problemId}", problemId);
+
+    const request = await fetch(problem_submissions_url);
+    const submissions = await request.json();
+
+    if (submissions.submission.length > 0) {
+        const solvedTime = new Date(submissions.submission[0].submissionDate);
+        return solvedTime;
+    }
+    return null;
+}
+
 async function isCategoryCompleted(categoryId, userID) {
     if (await isProblemsCategory(categoryId) === false) {
         let category_categories_url = "https://aceptaelreto.com/ws/cat/${categoryId}/?md=1";
@@ -105,6 +121,7 @@ async function isVolumeCompleted(volumeId, userID) {
     }
 }
 
+/* Warning: it is slow */
 async function getUserID(username) {
     // console.log("New username: " + username);
     const baseSearchUrl = "https://aceptaelreto.com/bin/search.php?search_query=${username}&commit=searchUser&search_currentPage=%2Fuser%2Fprofile.php";
@@ -241,6 +258,36 @@ async function getProblemInfo(problemId) {
     return problem_data;
 }
 
+async function getProblemSummaryHTML(problemId) {
+    let problem_summary_url = `https://aceptaelreto.com/problem/statement.php?id=${problemId}`;
+    try {
+        const request = await fetch(problem_summary_url);
+        const problemHTML = await request.text();
+        const doc = new DOMParser().parseFromString(problemHTML, "text/html");
+
+        // 1. Title
+        const titleParent = doc.querySelector(".col-md-10");
+        const titleHtml = titleParent.querySelector("h1").outerHTML;
+
+        // 2. Elements between .limits and the <h2> "Entrada"
+        const limits = doc.querySelector(".limits");
+        const targetTitle = doc.querySelector("h2#inputDescription") || 
+                            Array.from(doc.querySelectorAll("h2"))
+                                .find(h => h.textContent.trim() === "Entrada");
+
+        const between = [];
+        for (let el = limits.nextElementSibling; el && el !== targetTitle; el = el.nextElementSibling) {
+            between.push(el.outerHTML);
+        }
+
+        return titleHtml + "\n" + between.join("\n");
+    } catch (error) {
+        console.error(`Failed to fetch or parse problem summary for problem ID ${problemId}:`, error);
+        return null;
+    }
+}
+
+
 async function getProblemRanking(problemId, start=1, size=20) {
     let problem_ranking_url = `https://aceptaelreto.com/ws/problem/${problemId}/ranking?start=${start}&n=${size}`;
     const request = await fetch(problem_ranking_url);
@@ -249,7 +296,8 @@ async function getProblemRanking(problemId, start=1, size=20) {
 }
 
 async function getProblemLevel(problemId) {
-    return levels_dict[problemId] || null;
+    if (typeof levelsReady !== "undefined") await levelsReady; // Not loaded in the tests
+    return levels_dict[problemId] ?? null;
 }
 
 async function getLevelsText(type=1) {
@@ -360,7 +408,7 @@ async function getUserProblemPosition(user_nick, problemId) {
 }
 
 try {
-    module.exports = { isAC, isTried, isCategoryCompleted, isVolumeCompleted, getUserID, getNick, getLastError, getProblemCategories, isProblemsCategory, getCategoryData, getCategoryProblems, getProblemInfo, getProblemLevel, getLevelsText, getUserProblemPosition };
+    module.exports = { isAC, isTried, getLastSubmissionTime, isCategoryCompleted, isVolumeCompleted, getUserID, getNick, getLastError, getProblemCategories, isProblemsCategory, getCategoryData, getCategoryProblems, getProblemInfo, getProblemSummaryHTML, getProblemRanking, getProblemLevel, getLevelsText, getUserProblemPosition };
 }
 catch (e) {
     // Do nothing, this is for testing purposes
