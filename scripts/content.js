@@ -55,6 +55,7 @@ const settingsReady = new Promise(resolve => chrome.storage.local.get(["BOLD", "
 
     if (isProblemsPage) {
         showLevel();
+        watchNewRows();
     }
 
     let username = getUsername();
@@ -154,7 +155,7 @@ async function showLevel() {
     console.log("Showing problem levels...");
 
     try {
-        let finalTable = document.getElementById("problemsInfo").children[1].children[3];
+        let finalTable = document.getElementById("problemsInfo-table");
         finalTable.children[0].children[1].innerText.trim(); // Intentar acceder a un elemento para verificar si la tabla está cargada
     }
     catch (error) {
@@ -167,7 +168,7 @@ async function showLevel() {
     if (problemsInfo === null) return;
 
     // Add level column to the table
-    const table = problemsInfo.children[1];
+    const table = problemsInfo.querySelector("table"); // Not by position: the filters go before it
     const header = table.children[1].children[0];
     header.children[2].title = "Nivel de dificultad";
     header.children[2].innerText = "Nivel ⇅"; // ⇅ or ⇕ or ▲▼ or ±
@@ -175,14 +176,7 @@ async function showLevel() {
 
     // Set level for each problem
     const problemNodes = table.children[3];
-    await Promise.all(Array.from(problemNodes.children).map(async (problem) => {
-        const problem_level = await setLevel(problem);
-
-        const hiddenLevel = document.createElement('span');
-        hiddenLevel.style.display = 'none';
-        hiddenLevel.innerText = problem_level;
-        problem.children[2].appendChild(hiddenLevel);
-    }));
+    await addLevels();
 
     // Add sorting functionality to the level column
     header.children[2].style.cursor = "pointer";
@@ -208,9 +202,34 @@ async function showLevel() {
     });
 }
 
+// Each row is marked before waiting for anything: a second call must not repeat it
+async function addLevels() {
+    const newRows = getProblemRows().filter(problem => problem.dataset.levelAdded === undefined);
+    newRows.forEach(problem => { problem.dataset.levelAdded = "true"; });
+    await Promise.all(newRows.map(async (problem) => {
+        const problem_level = await setLevel(problem);
+
+        const hiddenLevel = document.createElement('span');
+        hiddenLevel.style.display = 'none';
+        hiddenLevel.innerText = problem_level;
+        problem.children[2].appendChild(hiddenLevel);
+    }));
+    applyFilters();
+}
+
+// The longest lists have a "Ver más" button, which adds rows without level nor color
+function watchNewRows() {
+    new MutationObserver(() => {
+        const hasNewRows = attribute => getProblemRows().some(row => row.dataset[attribute] === undefined);
+        if (SHOW_LEVEL && hasNewRows("levelAdded")) addLevels();
+        if (paintedHistory && hasNewRows("status")) paintProblems(paintedHistory);
+    }).observe(document.getElementById("problemsInfo-table"), { childList: true });
+}
+
 async function setLevel(problem) {
     const problemId = problem.children[0].innerText.trim();
     const problem_level = await getProblemLevel(problemId);
+    problem.dataset.level = getLevelName(problem_level);
 
     problem.children[2].style.fontWeight = "bold";
     problem.children[2].title = getLevelTitle(problemId, problem_level);
@@ -250,7 +269,7 @@ async function highlightTitles(userID) {
     console.log("Ini of AeRForU: highlighting problems")
     if (userID !== false) {
         try {
-            let finalTable = document.getElementById("problemsInfo").children[1].children[3];
+            let finalTable = document.getElementById("problemsInfo-table");
             finalTable.children[0].children[1].innerText.trim(); // Intentar acceder a un elemento para verificar si la tabla está cargada
         }
         catch (error) {
@@ -271,10 +290,12 @@ async function highlightTitles(userID) {
 
         // What is stored is shown at once, and again when the newest submissions arrive
         const stored = await loadHistory(userID);
+        paintedHistory = stored;
         if (stored) paintProblems(stored);
 
         try {
-            paintProblems(await syncHistory(userID));
+            paintedHistory = await syncHistory(userID);
+            paintProblems(paintedHistory);
         }
         catch (error) {
             console.log("AeRForU: could not update the history. " + error.message);
@@ -284,9 +305,10 @@ async function highlightTitles(userID) {
     console.log("End of AeRForU");
 }
 
+let paintedHistory = null;
+
 function getProblemRows() {
-    const table = document.getElementById("problemsInfo").children[1];
-    return Array.from(table.children[3].children);
+    return Array.from(document.getElementById("problemsInfo-table").children);
 }
 
 // Slow: only if there is no history. Same result as loadHistory, with the problems of the page
@@ -321,6 +343,7 @@ function paintProblems(history) {
         document.getElementById("problemsInfo").children[0].appendChild(countSpan);
     }
     countSpan.innerText = ` (${solvedProblems}/${rows.length})`;
+    applyFilters();
 }
 
 function highlightProblemNode(problem, status) {
@@ -333,12 +356,15 @@ function highlightProblemNode(problem, status) {
     if (previousError) previousError.remove();
 
     if (status === undefined) {
+        problem.dataset.status = "none";
         problem.style.backgroundColor = "";
     }
     else if (status.ac) {
+        problem.dataset.status = "ac";
         problem.style.backgroundColor = AcColor;
     }
     else {
+        problem.dataset.status = "tried";
         problem.style.backgroundColor = WaColor;
         addError(problem, status.result);
     }
