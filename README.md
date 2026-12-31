@@ -49,6 +49,7 @@ Los niveles se calculan con los datos públicos de Acepta el Reto y se renuevan 
 | | [AeRForU](https://github.com/Jaimepas77/AeRForU) | AeRForU-AI |
 |---|---|---|
 | Autor | Jaime Pastrana García | JuanP-G, a partir de la de Jaime |
+| Cómo está hecha | A mano | Con ayuda de IA; al usarla no interviene ninguna |
 | Niveles | Lista fija, hasta el problema 826 | También los problemas nuevos, renovados cada semana |
 | Problemas hechos e intentados | Se consultan uno a uno | Al instante |
 | Filtros en los listados | No | Sí |
