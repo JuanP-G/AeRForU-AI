@@ -5,7 +5,7 @@
 
 Extensión de navegador para [Acepta el Reto](https://aceptaelreto.com). Te dice qué problemas has hecho, lo difícil que es cada uno y cuál te conviene hacer ahora.
 
-Funciona en Google Chrome, Edge, Brave, Opera y el resto de navegadores basados en Chromium. Más información en [la web](https://aerforu-web.netlify.app/).
+Funciona en Google Chrome, Edge, Brave, Opera y el resto de navegadores basados en Chromium. Más información en [la web de AeRForU-AI](https://aerforu-web.netlify.app/aerforu-ai/).
 
 > Parte de [**AeRForU**](https://github.com/Jaimepas77/AeRForU), la extensión original de Jaime Pastrana García, y se publica con su permiso.
 
@@ -31,7 +31,7 @@ Guarda en tu navegador un resumen de tus envíos y después solo pide los nuevos
 
 ### Niveles que se mantienen al día
 
-Los niveles se calculan con los datos públicos de Acepta el Reto y se renuevan cada semana, sin que tengas que actualizar la extensión. Incluyen los problemas nuevos; un asterisco avisa de que el nivel aún es provisional. [Cómo se calculan](tools/levels/README.md).
+Los niveles se calculan con los datos públicos de Acepta el Reto y se renuevan cada semana, sin que tengas que actualizar la extensión. Incluyen los problemas nuevos; un asterisco avisa de que el nivel aún es provisional. Puedes verlos todos en la [lista de dificultad de los problemas](https://aerforu-web.netlify.app/dificultad-problemas-acepta-el-reto/) o leer [cómo se calculan](tools/levels/README.md).
 
 ## Todo lo que incluye
 
