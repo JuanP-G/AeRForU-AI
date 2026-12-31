@@ -225,9 +225,16 @@ async function showTime() {
         }
     }
 
+    // Only the history of the user of the browser is stored, not the one of the profiles they visit
+    const { userID: ownUserID } = await chrome.storage.local.get("userID");
+    const history = String(ownUserID) === String(userID)
+        ? await getHistory(userID)
+        : await downloadHistory(userID).catch(() => null);
+
     await Promise.all(Array.from(problemNodes.children).map(async (problem) => {
         const problemId = problem.children[0].innerText.split("-")[0].trim();
-        const solvedTime = await getLastSubmissionTime(problemId, userID);
+        const status = history ? history.problems[problemId] : undefined;
+        const solvedTime = status ? new Date(status.date) : await getLastSubmissionTime(problemId, userID);
         const timeCell = problem.appendChild(document.createElement("td"));
         timeCell.innerText = dateToString(solvedTime, false);
         timeCell.title = solvedTime;
