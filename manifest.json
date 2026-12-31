@@ -38,6 +38,7 @@
                 "scripts/levels.js",
                 "scripts/getters.js",
                 "scripts/history.js",
+                "scripts/filters.js",
                 "scripts/content.js",
                 "scripts/update.js"
             ],
