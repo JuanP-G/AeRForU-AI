@@ -142,6 +142,54 @@ async function getUserID(username) {
     return userID;
 }
 
+//Function to get the username
+function getUsername() {
+    const icon = document.getElementsByClassName("icon icon-user")[0];
+    const username = icon.parentNode.textContent.trim();
+    // const username = "apereza"; //Testing
+    if (username === "Login") {
+        return false;
+    }
+    console.log("Username: " + username);
+    return username;
+}
+
+async function updateUserID(username) {
+    let prevUsername = await new Promise((resolve) => {
+        chrome.storage.local.get("username", function (data) {
+            resolve(data.username);
+        });
+    });
+
+    let userID;
+    if (prevUsername === username) {
+        userID = await new Promise((resolve) => {
+            chrome.storage.local.get("userID", function (data) {
+                resolve(data.userID);
+            });
+        });
+    }
+    else if (username) { // Without a name there is nobody to look for, and the search is slow
+        userID = await getUserID(username);
+
+        if (userID === undefined || userID === null) {
+            userID = false; // Hardcode your user ID
+        }
+        else {
+            // Store new username and userID in the storage
+            chrome.storage.local.set({ username: username });
+            chrome.storage.local.set({ userID: userID });
+        }
+    }
+    else {
+        console.log("No username found");
+        userID = false;
+    }
+
+    console.log("User ID: " + userID);
+    return userID;
+}
+
 async function getNick(acrsession, ACR_session) {
     const profile_url = "https://aceptaelreto.com/user/profile.php";
     const request = await fetch(profile_url, {

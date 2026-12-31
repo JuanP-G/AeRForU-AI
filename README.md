@@ -22,6 +22,7 @@ Mejoramos tu experiencia de usuario (UX) con las siguientes herramientas:
 * **✅ Rastreo de Progreso:** Marcado visual claro de problemas **Resueltos (AC)** e **Intentados** en los listados, al instante: tu historial se guarda en el navegador y solo se piden los envíos nuevos.
 * **🔎 Filtros en los Listados:** Muestra solo los problemas que te interesan, combinando estado (no hechos, intentados o hechos) y nivel de dificultad.
 * **💾 Backup de Código:** Descarga en un clic todo el código de tus envíos con resultado *Accepted*.
+* **🧭 ¿Qué hago ahora?:** Un botón en la portada te propone cuatro problemas según lo que ya has resuelto (uno que dejaste a medias, dos de temas que casi no has tocado y uno un poco más difícil) y te dice por qué.
 * **🎲 Modo Exploración:** Botón para saltar a problemas aleatorios desde la página de inicio.
 * **🔗 Enlaces Rápidos:** Acceso directo a las estadísticas de [*AER Stats*](https://aer.lluiscab.net/).
 

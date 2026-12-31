@@ -4,6 +4,8 @@
 `data/levels.json` (el que descarga la extensión) y `data/levels.js` (el que lleva dentro). La tarea
 `update-levels.yml` lo hace cada lunes.
 
+También escribe los temas de cada problema (`topics` y `topicNames`), que usa «¿Qué hago ahora?».
+
 Cada problema recibe una nota con cuatro señales:
 
 | Señal | Peso | Qué mide |

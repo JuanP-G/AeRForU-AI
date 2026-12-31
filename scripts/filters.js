@@ -26,14 +26,6 @@ function readFilters() {
     };
 }
 
-/** Name of the level, the same one that getLevelsText uses. */
-function getLevelName(level) {
-    if (level === null) return "unknown";
-    if (level <= LEVEL_EASY) return "easy";
-    if (level <= LEVEL_MEDIUM) return "medium";
-    return level < LEVEL_HARD ? "hard" : "very_hard";
-}
-
 /** problem: { status, level }. What is not known yet (undefined) does not hide the problem. */
 function matchesFilters(problem, filters) {
     const statusMatches = problem.status === undefined || FILTER_STATUSES[filters.status].matches(problem.status);
@@ -145,7 +137,7 @@ function createFilterGroup(className, label, values, onChoose) {
 }
 
 try {
-    module.exports = { getLevelName, matchesFilters, readFilters };
+    module.exports = { matchesFilters, readFilters };
 }
 catch (e) {
     // Do nothing, this is for testing purposes

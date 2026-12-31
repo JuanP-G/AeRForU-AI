@@ -18,6 +18,17 @@ function applyLevels(data) {
     levels_dict = data.levels;
     levels_provisional = data.provisional;
     levels_generated_at = data.generatedAt;
+    if (areValidTopics(data)) {
+        levels_topics = data.topics;
+        levels_topic_names = data.topicNames;
+    }
+}
+
+/** A copy downloaded by an earlier version has no topics: then, the ones that come with the extension are used. */
+function areValidTopics({ topics, topicNames }) {
+    return Boolean(topics) && Boolean(topicNames)
+        && Object.keys(topics).length >= 700
+        && Object.values(topics).every(ids => Array.isArray(ids) && ids.every(id => typeof topicNames[id] === "string"));
 }
 
 async function loadLevels() {
@@ -46,6 +57,14 @@ async function downloadLevels() {
     }
 }
 
+/** Name of the level, the same one that getLevelsText uses. */
+function getLevelName(level) {
+    if (level === null) return "unknown";
+    if (level <= LEVEL_EASY) return "easy";
+    if (level <= LEVEL_MEDIUM) return "medium";
+    return level < LEVEL_HARD ? "hard" : "very_hard";
+}
+
 function isProvisionalLevel(problemId) {
     return levels_provisional.includes(Number(problemId));
 }
@@ -62,7 +81,7 @@ function getLevelTitle(problemId, level) {
 const levelsReady = loadLevels().catch(error => console.log("AeRForU: " + error.message));
 
 try {
-    module.exports = { areValidLevels, loadLevels, downloadLevels, isProvisionalLevel, getLevelTitle, levelsReady };
+    module.exports = { areValidLevels, loadLevels, downloadLevels, areValidTopics, getLevelName, isProvisionalLevel, getLevelTitle, levelsReady };
 }
 catch (e) {
     // Do nothing, this is for testing purposes
