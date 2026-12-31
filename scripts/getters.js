@@ -354,7 +354,9 @@ async function getUserProblemPosition(user_nick, problemId) {
     // --- Intento 2: Fallback (si encuentra uid/nick con case original, guardarlo)
     const tryFallback = async () => {
         const userIdFromCache = cached && cached.uid ? String(cached.uid) : null;
-        const userId = userIdFromCache || String(await getUserID(user_nick));
+        const userId = userIdFromCache || await getUserID(user_nick);
+        // Only who solved the problem is in the ranking: without this, all its pages are read for nothing
+        if (!userId || !(await isAC(problemId, userId))) throw new Error();
         const userNick = user_nick.trim().toLowerCase();
         let nextUrl = `https://aceptaelreto.com/ws/problem/${problemId}/ranking?start=1&size=20`;
 
@@ -371,7 +373,7 @@ async function getUserProblemPosition(user_nick, problemId) {
 
                     rank++;
 
-                    if ((uid && userId && uid === userId) || (nickLower && nickLower === userNick)) {
+                    if ((uid && uid === String(userId)) || (nickLower && nickLower === userNick)) {
                         winner = 'fallback';
                         const newValue = { uid: uid || userId, nick: nickRaw || user_nick };
                         const needsSet = !cached || cached.uid !== newValue.uid || cached.nick !== newValue.nick;

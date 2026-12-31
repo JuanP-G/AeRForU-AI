@@ -248,11 +248,26 @@ test('getUserProblemPosition: user without submission for problem', async () => 
     expect(ret).toBeNull();
 }, 10000);
 
+test('getUserProblemPosition: does not read the ranking if the problem is not solved', async () => {
+    const spy = jest.spyOn(global, "fetch");
+    try {
+        expect(await getUserProblemPosition("gustof", 171)).toBeGreaterThan(0); // Solved: reads it
+        const readsRanking = () => spy.mock.calls.some(([url]) => String(url).includes("/ranking"));
+        expect(readsRanking()).toBe(true);
+        spy.mockClear();
+        expect(await getUserProblemPosition("elferni", 819)).toBeNull();
+        expect(await getUserProblemPosition("user_that_does_not_exist_12345", 116)).toBeNull();
+        expect(readsRanking()).toBe(false);
+    } finally {
+        spy.mockRestore();
+    }
+}, 20000);
+
 test('getUserProblemPosition: problem with many pages of ranking', async () => {
     const ret = await getUserProblemPosition("jjjjjjjp022", 116);
     expect(ret).toBeGreaterThan(0);
     expect(typeof ret).toBe('number');
-}, 15000);
+}, 60000); // It has hundreds of pages
 
 test('getUserProblemPosition: cache usage (second call should be faster)', async () => {
     const username = "AperezaC";
