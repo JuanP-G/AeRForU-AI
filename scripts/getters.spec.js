@@ -254,20 +254,28 @@ test('getUserProblemPosition: user without submission for problem', async () => 
     expect(ret).toBeNull();
 }, 10000);
 
+// With a simulated judge: the real one takes too long to find several users
 test('getUserProblemPosition: does not read the ranking if the problem is not solved', async () => {
-    const spy = jest.spyOn(global, "fetch");
+    const json = data => ({ ok: true, json: async () => data });
+    const spy = jest.spyOn(global, "fetch").mockImplementation(async url => {
+        if (url.includes("search.php")) return { url: url.includes("=nobody&") ? "https://aceptaelreto.com/" : "https://aceptaelreto.com/user/profile.php?id=5" };
+        if (url.includes("/ws/user/5/submissions/problem/100")) return json({ submission: [{ result: "AC" }] });
+        if (url.includes("/ws/user/5/submissions/problem/101")) return json({ submission: [{ result: "WA" }] });
+        if (url.includes("/ws/problem/100/ranking")) return json({ submission: [{ user: { id: 4, nick: "Other" } }, { user: { id: 5, nick: "Someone" } }] });
+        throw new Error("Not available: " + url);
+    });
+    const readsRanking = () => spy.mock.calls.some(([url]) => url.includes("/ranking"));
     try {
-        expect(await getUserProblemPosition("gustof", 171)).toBeGreaterThan(0); // Solved: reads it
-        const readsRanking = () => spy.mock.calls.some(([url]) => String(url).includes("/ranking"));
+        expect(await getUserProblemPosition("someone", 100)).toBe(2); // Solved: reads it
         expect(readsRanking()).toBe(true);
         spy.mockClear();
-        expect(await getUserProblemPosition("elferni", 819)).toBeNull();
-        expect(await getUserProblemPosition("user_that_does_not_exist_12345", 116)).toBeNull();
+        expect(await getUserProblemPosition("someone", 101)).toBeNull();
+        expect(await getUserProblemPosition("nobody", 100)).toBeNull();
         expect(readsRanking()).toBe(false);
     } finally {
         spy.mockRestore();
     }
-}, 20000);
+});
 
 test('getUserProblemPosition: problem with many pages of ranking', async () => {
     const ret = await getUserProblemPosition("jjjjjjjp022", 116);
