@@ -93,32 +93,16 @@ async function getRandomProblem(notSolvedByUser=true) {
     // Get a random problem ID from the ones with level data
     // levels_dict is a dict with problem IDs as keys
     await levelsReady;
-    const problemIds = Object.keys(levels_dict);
+    let problemIds = Object.keys(levels_dict);
 
-    let randomIndex = Math.floor(Math.random() * problemIds.length);
-    let randomProblemId = problemIds[randomIndex];
-
-    let count = 0;
-    while (notSolvedByUser && count < 100) {
-        let userID = await new Promise((resolve) => { // Try cache
-            chrome.storage.local.get("userID", function (data) {
-                resolve(data.userID);
-            });
-        });
-        // userID = 3428; // AperezaC for testing
-
-        if (userID === undefined)
-            break;
-        if (await isAC(randomProblemId, userID) === false)
-            break;
-        console.log(`Problem ${randomProblemId} already solved, trying another one...`);
-
-        randomIndex = Math.floor(Math.random() * problemIds.length);
-        randomProblemId = problemIds[randomIndex];
-        count += 1; // If problem is already solved, try again (up to 100 times)
+    if (notSolvedByUser) {
+        const { userID } = await chrome.storage.local.get("userID");
+        const history = userID ? await getHistory(userID) : null;
+        const unsolvedIds = history ? problemIds.filter(id => !isSolvedIn(history, id)) : [];
+        if (unsolvedIds.length > 0) problemIds = unsolvedIds;
     }
 
-    return randomProblemId;
+    return problemIds[Math.floor(Math.random() * problemIds.length)];
 }
 
 async function informLoadingProblemData() {

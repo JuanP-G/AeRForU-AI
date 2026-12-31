@@ -55,7 +55,8 @@ async function getLastSubmissionTime(problemId, userID) {
     return null;
 }
 
-async function isCategoryCompleted(categoryId, userID) {
+// isSolved(problemId, userID): to use what is already known instead of asking for each problem
+async function isCategoryCompleted(categoryId, userID, isSolved = isAC) {
     if (await isProblemsCategory(categoryId) === false) {
         let category_categories_url = "https://aceptaelreto.com/ws/cat/${categoryId}/?md=1";
         category_categories_url = category_categories_url.replace("${categoryId}", categoryId);
@@ -63,7 +64,7 @@ async function isCategoryCompleted(categoryId, userID) {
         const category_data = await request.json();
         if (category_data.subcats.length > 0) {
             for (const subcat of category_data.subcats) {
-                const completed = await isCategoryCompleted(subcat.id, userID);
+                const completed = await isCategoryCompleted(subcat.id, userID, isSolved);
                 if (completed === false) {
                     return false;
                 }
@@ -82,7 +83,7 @@ async function isCategoryCompleted(categoryId, userID) {
             const chunkSize = 20;
             for (let i = 0; i < problems.length; i += chunkSize) {
                 const chunk = problems.slice(i, i + chunkSize);
-                const promises = chunk.map(problem => isAC(problem.num, userID));
+                const promises = chunk.map(problem => isSolved(problem.num, userID));
                 const results = await Promise.all(promises);
                 if (results.some(result => result === false)) {
                     return false;
@@ -96,7 +97,7 @@ async function isCategoryCompleted(categoryId, userID) {
     }
 }
 
-async function isVolumeCompleted(volumeId, userID) {
+async function isVolumeCompleted(volumeId, userID, isSolved = isAC) {
     let volume_problems_url = "https://aceptaelreto.com/ws/volume/${volumeId}/problems";
     volume_problems_url = volume_problems_url.replace("${volumeId}", volumeId);
     const request = await fetch(volume_problems_url);
@@ -108,7 +109,7 @@ async function isVolumeCompleted(volumeId, userID) {
         const chunkSize = 20;
         for (let i = 0; i < problems.length; i += chunkSize) {
             const chunk = problems.slice(i, i + chunkSize);
-            const promises = chunk.map(problem => isAC(problem.num, userID));
+            const promises = chunk.map(problem => isSolved(problem.num, userID));
             const results = await Promise.all(promises);
             if (results.some(result => result === false)) {
                 return false;
@@ -271,6 +272,10 @@ async function getProblemSummaryHTML(problemId) {
 
         // 2. Elements between .limits and the <h2> "Entrada"
         const limits = doc.querySelector(".limits");
+        if (limits === null) {
+            // The statement of the newest problems (859 on) is not in the page: the judge's own script writes it
+            return `${titleHtml}\n<p class="text-center"><a href="${problem_summary_url}">Abrir el problema para leer el enunciado</a></p>`;
+        }
         const targetTitle = doc.querySelector("h2#inputDescription") || 
                             Array.from(doc.querySelectorAll("h2"))
                                 .find(h => h.textContent.trim() === "Entrada");

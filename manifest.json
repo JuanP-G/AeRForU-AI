@@ -24,6 +24,7 @@
                 "scripts/levels.js",
                 "data/icons.js",
                 "scripts/getters.js",
+                "scripts/history.js",
                 "scripts/problem_statement_level.js",
                 "scripts/home.js"
             ],
@@ -36,6 +37,7 @@
                 "data/levels.js",
                 "scripts/levels.js",
                 "scripts/getters.js",
+                "scripts/history.js",
                 "scripts/content.js",
                 "scripts/update.js"
             ],
@@ -50,6 +52,7 @@
                 "data/icons.js",
                 "scripts/utils/transformers.js",
                 "scripts/getters.js",
+                "scripts/history.js",
                 "scripts/profile.js"
             ],
             "matches": [
@@ -61,6 +64,7 @@
                 "data/levels.js",
                 "scripts/levels.js",
                 "scripts/getters.js",
+                "scripts/history.js",
                 "scripts/problem_statement_categories.js",
                 "scripts/problem_statement_recommendations.js",
                 "scripts/problem_statement_level.js",

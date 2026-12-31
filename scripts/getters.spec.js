@@ -166,6 +166,12 @@ test('getProblemSummaryHTML: problem 100', async () => {
     expect(ret).toContain("curiosa característica del número 6174");
 });
 
+test('getProblemSummaryHTML: without the statement in the page, title and link', async () => {
+    const ret = await getProblemSummaryHTML(868);
+    expect(ret).toContain("<h1>Optimizando el cóctel</h1>");
+    expect(ret).toContain('href="https://aceptaelreto.com/problem/statement.php?id=868"');
+});
+
 test('getProblemSummaryHTML: non existing problem', async () => {
     const ret = await getProblemSummaryHTML(1);
     expect(ret).toBeNull();

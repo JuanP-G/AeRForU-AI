@@ -4,7 +4,7 @@ let WaColor = "#ffe6e6";//light red
 let BOLD = true;
 let SHOW_LEVEL = true;
 let SHOW_LEVEL_TEXT = 1; // 0: emojis, 1: texto en español, 2: estrellas
-chrome.storage.local.get(["BOLD", "AcColor", "WaColor", "SHOW_LEVEL"], function (data) {
+const settingsReady = new Promise(resolve => chrome.storage.local.get(["BOLD", "AcColor", "WaColor", "SHOW_LEVEL"], function (data) {
     if (data.BOLD !== undefined) {
         BOLD = data.BOLD;
     }
@@ -33,7 +33,8 @@ chrome.storage.local.get(["BOLD", "AcColor", "WaColor", "SHOW_LEVEL"], function 
     // console.log("AcColor: " + AcColor);
     // console.log("WaColor: " + WaColor);
     // console.log("SHOW_LEVEL: " + SHOW_LEVEL);
-});
+    resolve();
+}));
 
 // Debugging the storage
 // chrome.storage.onChanged.addListener((changes, namespace) => {
@@ -48,6 +49,7 @@ chrome.storage.local.get(["BOLD", "AcColor", "WaColor", "SHOW_LEVEL"], function 
 // Highlight the titles of the problems when the page is loaded
 (async function() {
     console.log("Problems page");
+    await settingsReady;
 
     isProblemsPage = await checkIfProblemsPage();
 
@@ -267,56 +269,82 @@ async function highlightTitles(userID) {
         //const wordsToWa = words.wordsWa.map(word => word.trim());
         //const userID = words.userID;
 
-        //Get all the text nodes in the table
-        const table = problemsInfo.children[1];
-        // console.log(table);
+        // What is stored is shown at once, and again when the newest submissions arrive
+        const stored = await loadHistory(userID);
+        if (stored) paintProblems(stored);
 
-        const problemNodes = table.children[3];
-        // console.log(problemNodes.children);
-
-        const results = await Promise.all(Array.from(problemNodes.children).map(problem => highlightProblemNode(problem, userID)));
-
-        const solvedProblems = results.filter(r => r).length; // Count true values
-        const totalProblems = results.length;
-        console.log("Solved: " + solvedProblems + "/" + totalProblems);
-
-        // Show solved problems count inside problemsInfo.children[0] text (add at the end)
-        const countSpan = document.createElement('span');
-        countSpan.innerText = ` (${solvedProblems}/${totalProblems})`;
-        countSpan.style.fontSize = "0.8em";
-        problemsInfo.children[0].appendChild(countSpan);
+        try {
+            paintProblems(await syncHistory(userID));
+        }
+        catch (error) {
+            console.log("AeRForU: could not update the history. " + error.message);
+            if (!stored) paintProblems(await askForEachProblem(userID));
+        }
     }
     console.log("End of AeRForU");
 }
 
-async function highlightProblemNode(problem, userID) {
+function getProblemRows() {
+    const table = document.getElementById("problemsInfo").children[1];
+    return Array.from(table.children[3].children);
+}
+
+// Slow: only if there is no history. Same result as loadHistory, with the problems of the page
+async function askForEachProblem(userID) {
+    const problems = {};
+    await Promise.all(getProblemRows().map(async (row) => {
+        const problemId = row.children[0].innerText.trim();
+        if (await isAC(problemId, userID)) {
+            problems[problemId] = { ac: true };
+        }
+        else if (await isTried(problemId, userID)) {
+            problems[problemId] = { ac: false, result: await getLastError(problemId, userID) };
+        }
+    }));
+    return { problems };
+}
+
+// It can be called again with a newer history
+function paintProblems(history) {
+    const rows = getProblemRows();
+    rows.forEach(row => highlightProblemNode(row, history.problems[row.children[0].innerText.trim()]));
+
+    const solvedProblems = rows.filter(row => isSolvedIn(history, row.children[0].innerText.trim())).length;
+    console.log("Solved: " + solvedProblems + "/" + rows.length);
+
+    // Show solved problems count inside problemsInfo.children[0] text (add at the end)
+    let countSpan = document.getElementById("solved-count");
+    if (countSpan === null) {
+        countSpan = document.createElement('span');
+        countSpan.id = "solved-count";
+        countSpan.style.fontSize = "0.8em";
+        document.getElementById("problemsInfo").children[0].appendChild(countSpan);
+    }
+    countSpan.innerText = ` (${solvedProblems}/${rows.length})`;
+}
+
+function highlightProblemNode(problem, status) {
     if (BOLD) {
         problem.children[0].style.fontWeight = "bold";
         problem.children[1].style.fontWeight = "bold";
     }
 
-    const title = problem.children[1].innerText.trim();
-    const problemId = problem.children[0].innerText.trim();
-    // console.log("Title: " + title);
-    //if (wordsToAc.length > 0 && wordsToAc.includes(title)) {
-    if (await isAC(problemId, userID)) {
+    const previousError = problem.querySelector('.error-link');
+    if (previousError) previousError.remove();
+
+    if (status === undefined) {
+        problem.style.backgroundColor = "";
+    }
+    else if (status.ac) {
         problem.style.backgroundColor = AcColor;
-        return true;
     }
-    //else if (wordsToWa.length > 0 && wordsToWa.includes(title)) {
-    else if (await isTried(problemId, userID)) {
+    else {
         problem.style.backgroundColor = WaColor;
-        addError(problem, userID);
+        addError(problem, status.result);
     }
-    return false;
 }
 
-async function addError(problem, userID) {
-    // Get the problem ID
-    const problemId = problem.children[0].innerText.trim();
-    // console.log("Problem ID: " + problemId);
-
-    let result = await getLastError(problemId, userID);
+function addError(problem, result) {
     let link = "https://aceptaelreto.com/doc/verdicts.php";
 
     // Add the error message
@@ -342,7 +370,8 @@ async function addError(problem, userID) {
         result = "MLE";
         label.setAttribute('data-tooltip', 'Memory Limit Exceeded');
     }
-    else if (result === "OLE") {
+    else if (result === "OL") {
+        result = "OLE";
         label.setAttribute('data-tooltip', 'Output Limit Exceeded');
     }
     else if (result === "RF") {
@@ -355,12 +384,16 @@ async function addError(problem, userID) {
     link += "#" + result;
     label.innerText = result;
     
-    linkNode = document.createElement('a')
-    linkNode.setAttribute('href', link)
+    const linkNode = document.createElement('a');
+    linkNode.className = 'error-link';
+    linkNode.setAttribute('href', link);
+    linkNode.appendChild(label);
     problem.children[1].appendChild(linkNode);
-    problem.children[1].children[1].appendChild(label);
+
+    if (document.getElementById("error-label-style")) return;
 
     const style = document.createElement('style');
+    style.id = "error-label-style";
     style.innerHTML = `
         .error-label {
             background-color: red;
@@ -403,7 +436,7 @@ async function highlightCategories(userID, isCategory=false) {
         }
         catch (error) {
             console.log("Table not found yet, waiting...");
-            setTimeout(highlightCategories, 100, userID);
+            setTimeout(highlightCategories, 100, userID, isCategory);
             return;
         }
 
@@ -414,21 +447,24 @@ async function highlightCategories(userID, isCategory=false) {
         const table = subcatsInfo.children[1];
         const categoryNodes = table.children[3];
 
+        const history = await getHistory(userID);
+        const isSolved = history ? problemId => isSolvedIn(history, problemId) : isAC;
+
         for (const category of categoryNodes.children) {
-            highlightCategoryNode(category, userID, isCategory);
+            highlightCategoryNode(category, userID, isCategory, isSolved);
         }
     }
 }
 
-async function highlightCategoryNode(category, userID, isCategory=false) {
+async function highlightCategoryNode(category, userID, isCategory=false, isSolved=isAC) {
     const categoryId = category.children[0].children[0].href.split('=')[1];
     if (isCategory) {
-        if (await isCategoryCompleted(categoryId, userID)) {
+        if (await isCategoryCompleted(categoryId, userID, isSolved)) {
             category.style.backgroundColor = AcColor;
         }
     }
     else {
-        if (await isVolumeCompleted(categoryId, userID)) {
+        if (await isVolumeCompleted(categoryId, userID, isSolved)) {
             category.style.backgroundColor = AcColor;
         }
     }
@@ -449,7 +485,7 @@ async function updateUserID(username) {
             });
         });
     }
-    else if (username !== undefined) {
+    else if (username) { // Without a name there is nobody to look for, and the search is slow
         userID = await getUserID(username);
 
         if (userID === undefined || userID === null) {

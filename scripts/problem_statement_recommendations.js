@@ -102,17 +102,8 @@ async function insertProblems(problemIds) {
     });
 
     // Check tried and AC statuses
-    let tried_statuses = [];
-    let ac_statuses = [];
-
-    if (userID === undefined) {
-        tried_statuses = new Array(problems_data.length).fill(false);
-        ac_statuses = new Array(problems_data.length).fill(false);
-    }
-    else {
-        tried_statuses = await Promise.all(problems_data.map(prob => isTried(prob.num, userID)));
-        ac_statuses = await Promise.all(problems_data.map(prob => isAC(prob.num, userID)));
-    }
+    const history = userID ? await getHistory(userID) : null;
+    const statuses = problems_data.map(prob => history ? history.problems[prob.num] : undefined);
 
     const recommendationsDiv = document.getElementById("content").children[0].children[0];
 
@@ -157,7 +148,7 @@ async function insertProblems(problemIds) {
             ${problems_data.map((prob, i) => `<span
                  style="
                 display: inline-block;
-                background-color:${ac_statuses[i] ? 'rgba(197, 241, 197, 1)' : tried_statuses[i] ? 'rgba(241, 198, 198, 1)' : 'rgb(198, 233, 240)'};
+                background-color:${statuses[i]?.ac ? 'rgba(197, 241, 197, 1)' : statuses[i] ? 'rgba(241, 198, 198, 1)' : 'rgb(198, 233, 240)'};
                 color: #333;
                 padding: 5px 10px;
                 border-radius: 12px;
