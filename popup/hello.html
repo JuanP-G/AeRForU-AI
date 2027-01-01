@@ -1,78 +1,104 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <link rel="stylesheet" href="style.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AeRForU-AI Settings</title>
+    <title>Ajustes de AeRForU-AI</title>
 </head>
 <body>
-    <div class="container">
-        <!--New version available ...link-->
+    <header class="header">
+        <img src="../images/icon128.png" alt="" class="logo" width="52" height="52">
+        <div>
+            <!-- Drawn with a round brush, like the logo -->
+            <h1 class="wordmark">
+                <svg viewBox="0 0 206 40" role="img" aria-label="AeRForU-AI">
+                    <path d="M4 34 13 6 22 33M7 25 20 23M28 25 42 24Q41 15 34 16 27 18 28 26 30 35 41 32M49 34 50 7Q64 5 64 13 63 20 51 21L65 34M72 34 73 7 87 6M73 20 84 19M98 16Q90 18 91 26 93 35 100 34 108 31 106 23 104 15 97 16M114 34 114 17M114 23Q118 15 125 17M132 7 132 25Q134 35 142 34 151 33 151 24L152 6M159 22 168 21M174 34 183 6 192 33M177 25 190 23M200 6 200 34"/>
+                </svg>
+            </h1>
+            <svg class="brush" viewBox="0 0 206 12" aria-hidden="true">
+                <path d="M5 7Q40 2 78 6T150 5 201 7"/>
+            </svg>
+        </div>
+        <svg class="edge" viewBox="0 0 340 14" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 14V7C40 2 70 4 110 7S180 11 220 7 300 3 340 6V14Z"/>
+        </svg>
+    </header>
+
+    <main class="content">
         <div id="version-notification" class="notification hidden">
-            <p>A new version of AeRForU-AI is available!</p>
-            <a href="https://github.com/JuanP-G/AeRForU-AI" target="_blank">Get it now</a>
-            <button id="close-notification" class="close-btn">x</button>
+            <p>Hay una versión nueva. <a href="https://github.com/JuanP-G/AeRForU-AI" target="_blank">Descárgala</a></p>
+            <button id="close-notification" class="close-btn" type="button" aria-label="Cerrar el aviso">&times;</button>
         </div>
 
-        <h1 class="title">Welcome to AeRForU-AI!</h1>
+        <form id="optionsFormList" class="section">
+            <h2>Listados de problemas</h2>
 
-        <h2 class="section-title">Problem List Settings</h2>
-        <form id="optionsFormList" class="settings-form">
-            <div class="setting-item">
-                <label for="showLevel" class="setting-label">Show problems level</label>
-                <label class="switch">
-                    <input type="checkbox" name="showLevel" id="showLevel">
-                    <span class="slider round"></span>
-                </label>
+            <table class="preview" aria-label="Así se verán los listados">
+                <tr id="previewAc">
+                    <td>100</td>
+                    <td>Constante de Kaprekar</td>
+                    <td class="preview-level">Fácil</td>
+                </tr>
+                <tr id="previewWa">
+                    <td>197</td>
+                    <td>Mensaje interceptado <span class="preview-error">WA</span></td>
+                    <td class="preview-level">Medio</td>
+                </tr>
+            </table>
+
+            <label class="setting">
+                <span>Nivel de los problemas</span>
+                <input type="checkbox" role="switch" name="showLevel" id="showLevel" class="switch">
+            </label>
+            <label class="setting">
+                <span>Números y títulos en negrita</span>
+                <input type="checkbox" role="switch" name="bold" id="bold" class="switch">
+            </label>
+            <div class="setting" role="group" aria-labelledby="AcLabel">
+                <span id="AcLabel">Resueltos</span>
+                <div class="palette" data-for="AcColor">
+                    <button type="button" class="swatch" data-color="#f2fff2" aria-label="Verde claro"></button>
+                    <button type="button" class="swatch" data-color="#c5f0cd" aria-label="Verde"></button>
+                    <button type="button" class="swatch" data-color="#b5e61d" aria-label="Lima"></button>
+                    <button type="button" class="swatch" data-color="#99d9ea" aria-label="Turquesa"></button>
+                    <input type="color" name="AcColor" id="AcColor" class="swatch custom" aria-label="Otro color" title="Otro color">
+                </div>
             </div>
-
-            <div class="setting-item">
-                <label for="bold" class="setting-label">Enable bold text</label>
-                <label class="switch">
-                    <input type="checkbox" name="bold" id="bold">
-                    <span class="slider round"></span>
-                </label>
-            </div>
-
-            <div class="setting-item">
-                <label for="AcColor" class="setting-label">AC color</label>
-                <input type="color" name="AcColor" id="AcColor" class="color-input">
-            </div>
-
-            <div class="setting-item">
-                <label for="WaColor" class="setting-label">WA color</label>
-                <input type="color" name="WaColor" id="WaColor" class="color-input">
-            </div>
-
-            <div class="setting-item">
-                <input type="button" name="Reset" id="Reset" value="Reset" class="reset-btn">
-            </div>
-        </form>
-
-        <h2 class="section-title">24 en 23 Settings</h2>
-        <form id="optionsForm24en23" class="settings-form">
-            <div class="setting-item">
-                <label for="hyperlinks" class="setting-label">Enable hyperlinks</label>
-                <label class="switch">
-                    <input type="checkbox" name="hyperlinks" id="hyperlinks">
-                    <span class="slider round"></span>
-                </label>
-            </div>
-        </form>
-
-        <h2 class="section-title">Download Problems</h2>
-        <form id="optionsFormDownload" class="settings-form">
-            <div class="setting-item">
-                <input type="button" name="Download" id="Download" value="Download AC Submissions" class="download-btn">
+            <div class="setting" role="group" aria-labelledby="WaLabel">
+                <span id="WaLabel">Intentados</span>
+                <div class="palette" data-for="WaColor">
+                    <button type="button" class="swatch" data-color="#ffe6e6" aria-label="Rojo claro"></button>
+                    <button type="button" class="swatch" data-color="#ffaec9" aria-label="Rosa"></button>
+                    <button type="button" class="swatch" data-color="#ffcfa3" aria-label="Naranja"></button>
+                    <button type="button" class="swatch" data-color="#efe4b0" aria-label="Amarillo"></button>
+                    <input type="color" name="WaColor" id="WaColor" class="swatch custom" aria-label="Otro color" title="Otro color">
+                </div>
             </div>
         </form>
-    </div>
+
+        <form id="optionsForm24en23" class="section">
+            <h2>24 en 23</h2>
+            <label class="setting">
+                <span>Enlaces a los perfiles en la clasificación</span>
+                <input type="checkbox" role="switch" name="hyperlinks" id="hyperlinks" class="switch">
+            </label>
+        </form>
+
+        <form id="optionsFormDownload" class="section">
+            <h2>Tus soluciones</h2>
+            <button type="button" name="Download" id="Download" class="download-btn">Descargar mis soluciones</button>
+            <p id="downloadStatus" class="status" role="status">Un ZIP con el código de cada problema resuelto.</p>
+        </form>
+    </main>
+
+    <footer class="footer">
+        <button type="button" id="Reset" class="link-btn">Restablecer ajustes</button>
+        <span><a href="https://github.com/JuanP-G/AeRForU-AI/issues" target="_blank">Avisar de un fallo</a> <span id="version"></span></span>
+    </footer>
 
     <script src="../scripts/utils/version.js"></script>
-    <script defer src="options.js" type="module"></script>
     <script src="../lib/jszip.min.js"></script>
-    <script type="module" src="download.js"></script>
-
+    <script src="options.js" type="module"></script>
 </body>
 </html>

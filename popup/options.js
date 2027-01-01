@@ -1,126 +1,124 @@
-// In-page cache of the user's options
-const options = {};
+// Same defaults as the scripts that use them
+const DEFAULT_OPTIONS = {
+    SHOW_LEVEL: true,
+    BOLD: true,
+    AcColor: "#f2fff2",
+    WaColor: "#ffe6e6",
+    hyperlinks: true
+};
+
 const optionsFormList = document.getElementById("optionsFormList");
 const optionsForm24en23 = document.getElementById("optionsForm24en23");
-const optionsFormDownload = document.getElementById("optionsFormDownload");
+const downloadButton = document.getElementById("Download");
+const downloadStatus = document.getElementById("downloadStatus");
 
-// Immediately persist options changes
-optionsFormList.bold.addEventListener("change", (event) => {
-    chrome.storage.local.set({ BOLD: event.target.checked });
-    // Reload the page to apply the changes
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-        chrome.tabs.reload(tabs[0].id);
-    });
-});
+const switches = {
+    SHOW_LEVEL: optionsFormList.showLevel,
+    BOLD: optionsFormList.bold,
+    hyperlinks: optionsForm24en23.hyperlinks
+};
+const colors = {
+    AcColor: optionsFormList.AcColor,
+    WaColor: optionsFormList.WaColor
+};
+const previewRows = {
+    AcColor: document.getElementById("previewAc"),
+    WaColor: document.getElementById("previewWa")
+};
 
-optionsFormList.AcColor.addEventListener("change", (event) => {
-  chrome.storage.local.set({ AcColor: event.target.value });
-  // Reload the page to apply the changes
-  chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      chrome.tabs.reload(tabs[0].id);
-  });
-});
-
-optionsFormList.WaColor.addEventListener("change", (event) => {
-    chrome.storage.local.set({ WaColor: event.target.value });
-    // Reload the page to apply the changes
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-        chrome.tabs.reload(tabs[0].id);
-    });
-});
-
-optionsFormList.Reset.addEventListener("click", () => {
-    chrome.storage.local.clear();
-    // Reload the page to apply the changes
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-        chrome.tabs.reload(tabs[0].id);
-    });
-});
-
-optionsForm24en23.hyperlinks.addEventListener("change", (event) => {
-    chrome.storage.local.set({ hyperlinks: event.target.checked });
-    // Reload the page to apply the changes
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-        chrome.tabs.reload(tabs[0].id);
-    });
-});
-
-//Call the download function from download.js
-optionsFormDownload.Download.addEventListener("click", () => {
-    import('./download.js').then((module) => {
-        module.downloadProblems();
-    });
-});
-
-optionsFormList.showLevel.addEventListener("change", (event) => {
-    chrome.storage.local.set({ SHOW_LEVEL: event.target.checked });
-    // Reload the page to apply the changes
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-        chrome.tabs.reload(tabs[0].id);
-    });
-});
-
-//Listen to changes in the storage
-chrome.storage.onChanged.addListener((changes, namespace) => {
-    for (let [key, { oldValue, newValue }] of Object.entries(changes)) {
-        if (newValue !== undefined) {
-            if (key === 'BOLD') {
-                optionsFormList.bold.checked = newValue;
-            }
-            else if (key === 'AcColor') {
-                optionsFormList.AcColor.value = newValue;
-            }
-            else if (key === 'WaColor') {
-                optionsFormList.WaColor.value = newValue;
-            }
-            else if (key === 'hyperlinks') {
-                optionsForm24en23.hyperlinks.checked = newValue;
-            }
-            else if (key === 'SHOW_LEVEL') {
-                optionsFormList.showLevel.checked = newValue;
-            }
-        }
-    }
-});
-
-async function loadOptions() {
-    // Initialize the form with the user's option settings
-    const data = await chrome.storage.local.get(["BOLD", "AcColor", "WaColor", "hyperlinks", "SHOW_LEVEL"]);
-    optionsFormList.bold.checked = Boolean(data.BOLD);
-    if (data.AcColor === undefined || data.WaColor === undefined) {
-        optionsFormList.AcColor.value = "#d4edda"; // light green
-        optionsFormList.WaColor.value = "#ffe6e6"; // light red
-        //chrome.storage.local.set({ AcColor: optionsFormList.AcColor.value, WaColor: optionsFormList.WaColor.value });
-    }
-    else {
-        optionsFormList.AcColor.value = data.AcColor;
-        optionsFormList.WaColor.value = data.WaColor;
-    }
-    optionsForm24en23.hyperlinks.checked = Boolean(data.hyperlinks);
-    optionsFormList.showLevel.checked = Boolean(data.SHOW_LEVEL);
+/** Reload the page to apply the changes, only if it is one of Acepta el reto. */
+async function reloadPage() {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    // Without permission for the page, its url is undefined
+    if (tab?.url && new URL(tab.url).hostname === "aceptaelreto.com") chrome.tabs.reload(tab.id);
 }
 
-async function checkVersion() {
-    const manifest = chrome.runtime.getManifest();
-    const currentVersion = manifest.version;
-    
-    const response = await fetch('https://raw.githubusercontent.com/JuanP-G/AeRForU-AI/main/manifest.json', { cache: 'no-store' });
-    if (response.ok) {
-        const latestManifest = await response.json();
-        const latestVersion = latestManifest.version;
+async function saveOption(key, value) {
+    await chrome.storage.local.set({ [key]: value });
+    await reloadPage();
+}
 
-        if (isNewerVersion(latestVersion, currentVersion)) {
-            // Notify the user about the new version
-            console.log(`New version available: ${latestVersion}`);
-            const notification = document.getElementById('version-notification');
-            notification.classList.remove('hidden');
-            const closeButton = document.getElementById('close-notification');
-            closeButton.addEventListener('click', () => {
-                notification.classList.add('hidden');
-            });
+function showOptions(options) {
+    for (const [key, input] of Object.entries(switches)) input.checked = options[key];
+    for (const [key, input] of Object.entries(colors)) {
+        input.value = options[key];
+        previewRows[key].style.backgroundColor = options[key];
+        const buttons = [...document.querySelectorAll(`[data-for="${key}"] button`)];
+        for (const button of buttons) {
+            const isSelected = button.dataset.color === options[key];
+            button.classList.toggle("selected", isSelected);
+            button.setAttribute("aria-pressed", isSelected);
         }
+        input.classList.toggle("selected", !buttons.some(button => button.dataset.color === options[key]));
     }
+
+    document.querySelector(".preview").classList.toggle("bold", options.BOLD);
+    document.querySelectorAll(".preview-level").forEach(cell => cell.classList.toggle("hidden", !options.SHOW_LEVEL));
+}
+
+async function loadOptions() {
+    showOptions(await chrome.storage.local.get(DEFAULT_OPTIONS));
+}
+
+// Immediately persist options changes
+for (const [key, input] of Object.entries(switches)) {
+    input.addEventListener("change", () => saveOption(key, input.checked));
+}
+for (const [key, input] of Object.entries(colors)) {
+    // While choosing the colour, only the preview changes
+    input.addEventListener("input", () => { previewRows[key].style.backgroundColor = input.value; });
+    input.addEventListener("change", () => saveOption(key, input.value));
+}
+document.querySelectorAll(".palette button").forEach(button => {
+    button.style.backgroundColor = button.dataset.color;
+    button.addEventListener("click", () => saveOption(button.parentElement.dataset.for, button.dataset.color));
+});
+
+// Only the options: the storage also has the user's history, which takes a while to get
+document.getElementById("Reset").addEventListener("click", async () => {
+    await chrome.storage.local.set(DEFAULT_OPTIONS);
+    await reloadPage();
+});
+
+chrome.storage.onChanged.addListener(changes => {
+    if (Object.keys(changes).some(key => key in DEFAULT_OPTIONS)) loadOptions();
+});
+
+function showDownloadStatus(text, isError = false) {
+    downloadStatus.textContent = text;
+    downloadStatus.classList.toggle("error", isError);
+}
+
+downloadButton.addEventListener("click", async () => {
+    downloadButton.disabled = true;
+    showDownloadStatus("Reuniendo tu código. No cierres este panel.");
+    try {
+        const { downloadProblems } = await import("./download.js");
+        const count = await downloadProblems();
+        showDownloadStatus(count === 1 ? "Listo: 1 solución." : `Listo: ${count} soluciones.`);
+    }
+    catch (error) {
+        console.error("downloadProblems error:", error);
+        showDownloadStatus("No se ha podido descargar. Abre Acepta el Reto, inicia sesión con «Recordar usuario» marcado y prueba otra vez desde esa pestaña.", true);
+    }
+    downloadButton.disabled = false;
+});
+
+async function checkVersion() {
+    const { version: currentVersion, update_url: storeUrl } = chrome.runtime.getManifest();
+    document.getElementById("version").textContent = `· ${currentVersion}`;
+    if (storeUrl) return; // Installed from a store, which updates it by itself
+
+    const response = await fetch('https://raw.githubusercontent.com/JuanP-G/AeRForU-AI/main/manifest.json', { cache: 'no-store' });
+    if (!response.ok) return;
+
+    const { version: latestVersion } = await response.json();
+    if (!isNewerVersion(latestVersion, currentVersion)) return;
+
+    const notification = document.getElementById('version-notification');
+    notification.classList.remove('hidden');
+    document.getElementById('close-notification').addEventListener('click', () => notification.classList.add('hidden'));
 }
 
 loadOptions();
-checkVersion();
+checkVersion().catch(error => console.log("AeRForU: " + error.message));

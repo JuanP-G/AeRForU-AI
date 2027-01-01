@@ -5,7 +5,8 @@
 /**
  * Public entry point called by the popup's click handler.
  * It resolves the cookie value (if present) and then calls the
- * download implementation (placeholder below) where you can put your code.
+ * download implementation.
+ * Returns the number of solutions; if something fails, the popup tells the user.
  */
 export async function downloadProblems() {
   try {
@@ -31,8 +32,6 @@ export async function downloadProblems() {
       throw new Error(`Cookie "${cookieName}" not found.`);
     }
 
-    console.log('Cookie value obtained:', cookieValue);
-
     const cookieUsr = await getCookieForUrl("ACR_RememberMe", tabUrl);
     let username = cookieUsr ? cookieUsr.value : null;
     console.log("Username from cookie: " + username);
@@ -45,7 +44,7 @@ export async function downloadProblems() {
 
     // Get the submission IDs (num, problemId, problemName, language)
     const submissionsIDs = await getSubmissionIDs(userID);
-    //console.log("submissions retrieved: " + submissionsIDs.length);
+    if (submissionsIDs.length === 0) throw new Error('No accepted submissions found.');
 
     // Show elapsed time for debugging
     const elapsedTime2 = performance.now() - (startTime + elapsedTime);
@@ -92,11 +91,10 @@ export async function downloadProblems() {
     // Show total elapsed time for debugging
     const totalElapsedTime = performance.now() - startTime;
     console.log(`Total downloadProblems time: ${totalElapsedTime.toFixed(2)} ms`);
+    return submissionsIDs.length;
 
   } catch (err) {
-    // Keep errors visible in console for debugging; you can surface these to the popup UI.
-    console.error('downloadProblems error:', err);
-    // Optionally show a friendly message in the popup (not implemented here).
+    throw new Error('downloadProblems: ' + err.message);
   }
 }
 
