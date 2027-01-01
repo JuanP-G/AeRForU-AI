@@ -66,7 +66,7 @@ Todavía no está en la Chrome Web Store, así que se instala a mano:
 3. Activa el **modo de desarrollador**, arriba a la derecha.
 4. Pulsa **Cargar descomprimida** y elige la carpeta.
 
-**Para actualizar:** la extensión avisa cuando hay una versión nueva. Descarga el ZIP, sustituye los archivos de la carpeta y pulsa el botón de recargar en la página de extensiones.
+**Para actualizar:** la extensión avisa cuando hay una versión nueva. Pulsa «Actualizar» y, la primera vez, elige la carpeta donde la descomprimiste. Si después eliges «Permitir en todas las visitas», bastará con pulsar el botón. En Brave, que no deja hacerlo así, descarga el ZIP, sustituye los archivos de la carpeta y recarga la extensión. Si tienes la 1.1.1 o una anterior, hazlo a mano esta vez.
 
 ## Privacidad
 

@@ -72,21 +72,8 @@ a {
     transform: rotate(-4deg);
 }
 
-.wordmark svg,
-.brush {
+.header img {
     display: block;
-    width: 206px;
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: 5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.brush {
-    margin-top: 2px;
-    stroke: var(--orange);
-    stroke-width: 6;
 }
 
 .edge {
@@ -96,6 +83,31 @@ a {
     width: 100%;
     height: 14px;
     fill: var(--bg);
+}
+
+/* The page that updates the extension */
+.page {
+    width: auto;
+    max-width: 560px;
+    margin: 48px auto;
+    padding: 0 20px;
+    font-size: 16px;
+}
+
+.page .header {
+    border-radius: 14px 9px 0 0 / 10px 15px 0 0;
+}
+
+.page .content > * + * {
+    margin-top: 16px;
+}
+
+.page h1 {
+    font-size: 24px;
+}
+
+.page .status {
+    font-size: 16px;
 }
 
 /* Sections */

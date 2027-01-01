@@ -55,6 +55,19 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         // Return true to indicate we will send a response asynchronously.
         return true;
     }
+    else if (message && message.type === "OPEN_UPDATE") {
+        // A page of the judge cannot open one of the extension
+        chrome.tabs.create({ url: chrome.runtime.getURL("popup/update.html") });
+        return false;
+    }
     // For other message types, do nothing (no response).
     return false;
+});
+
+// After updating, the page that did it has been closed: open it again to say so
+chrome.runtime.onInstalled.addListener(async () => {
+    const { justUpdated } = await chrome.storage.local.get("justUpdated");
+    if (!justUpdated) return;
+    await chrome.storage.local.remove("justUpdated");
+    chrome.tabs.create({ url: chrome.runtime.getURL("popup/update.html#listo") });
 });

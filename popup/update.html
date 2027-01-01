@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="../images/icon48.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actualizar AeRForU-AI</title>
+</head>
+<body class="page">
+    <header class="header">
+        <img src="../images/icon128.png" alt="" class="logo" width="52" height="52">
+        <img src="../images/wordmark.svg" alt="AeRForU-AI" width="206" height="54">
+        <svg class="edge" viewBox="0 0 340 14" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 14V7C40 2 70 4 110 7S180 11 220 7 300 3 340 6V14Z"/>
+        </svg>
+    </header>
+
+    <main class="content">
+        <h1 id="title">Buscando una versión nueva</h1>
+        <p id="status" class="status" role="status"></p>
+        <button type="button" id="update" class="download-btn hidden"></button>
+        <p id="where" class="status hidden">¿No recuerdas qué carpeta es? <button type="button" id="showFolder" class="link-btn">Abre los detalles de la extensión</button> y mira la ruta que aparece después de «Cargado desde».</p>
+        <p id="manual" class="status hidden">También puedes hacerlo a mano: <a href="https://github.com/JuanP-G/AeRForU-AI/archive/refs/heads/main.zip">descarga el ZIP</a>, sustituye los archivos de la carpeta y recarga la extensión.</p>
+    </main>
+
+    <script src="../scripts/utils/version.js"></script>
+    <script src="../lib/jszip.min.js"></script>
+    <script src="updater.js"></script>
+    <script src="update.js"></script>
+</body>
+</html>

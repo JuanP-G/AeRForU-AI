@@ -3,7 +3,7 @@
     "name": "AeRForU-AI",
     "author": "JuanP-G, based on AeRForU by Jaime Pastrana García",
     "description": "Niveles, filtros y qué problema hacer ahora en Acepta el Reto. Basada en AeRForU, de Jaime Pastrana García.",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "action": {
         "default_popup": "popup/hello.html",
         "default_icon": {
@@ -114,6 +114,7 @@
         "downloads"
     ],
     "host_permissions": [
-        "*://aceptaelreto.com/*"
+        "*://aceptaelreto.com/*",
+        "https://codeload.github.com/*"
     ]
 }

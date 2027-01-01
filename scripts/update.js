@@ -17,9 +17,9 @@ async function checkVersion() {
             notification.id = 'version-notification';
             notification.className = 'notification hidden';
             notification.innerHTML = `
-                <p>A new version of AeRForU-AI is available!</p>
-                <a href="https://github.com/JuanP-G/AeRForU-AI" target="_blank">Get it now</a>
-                <button id="close-notification" class="close-btn">x</button>
+                <p>Hay una versión nueva de AeRForU-AI.</p>
+                <a href="#" id="update-extension">Actualizar</a>
+                <button id="close-notification" class="close-btn" aria-label="Cerrar el aviso">x</button>
             `;
             document.body.prepend(notification);
 
@@ -67,6 +67,10 @@ async function checkVersion() {
 
             // Show the notification
             notification.classList.remove('hidden');
+            document.getElementById('update-extension').onclick = event => {
+                event.preventDefault();
+                chrome.runtime.sendMessage({ type: "OPEN_UPDATE" });
+            };
             document.getElementById('close-notification').onclick = () => {
                 notification.classList.add('hidden');
             };
