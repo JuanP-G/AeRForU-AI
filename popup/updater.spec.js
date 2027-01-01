@@ -1,6 +1,9 @@
 const JSZip = require("../lib/jszip.min.js");
 const { readPackage, replaceFiles, findExtensionFolder } = require("./updater");
 
+// Node 18 does not have it as a global, unlike the browsers
+globalThis.crypto ??= require("crypto").webcrypto;
+
 const NAME = "AeRForU-AI";
 
 function createManifest(version, name = NAME) {
