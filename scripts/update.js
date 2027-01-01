@@ -1,6 +1,7 @@
 async function checkVersion() {
     const manifest = chrome.runtime.getManifest();
     const currentVersion = manifest.version;
+    if (manifest.update_url) return; // Installed from a store, which updates it by itself
     
     const response = await fetch('https://raw.githubusercontent.com/JuanP-G/AeRForU-AI/main/manifest.json', { cache: 'no-store' });
     if (response.ok) {
