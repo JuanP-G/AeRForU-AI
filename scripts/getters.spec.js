@@ -172,9 +172,18 @@ test('getProblemSummaryHTML: problem 100', async () => {
 });
 
 test('getProblemSummaryHTML: without the statement in the page, title and link', async () => {
-    const ret = await getProblemSummaryHTML(868);
-    expect(ret).toContain("<h1>Optimizando el cóctel</h1>");
-    expect(ret).toContain('href="https://aceptaelreto.com/problem/statement.php?id=868"');
+    // With a simulated judge: the real one adds the statement to the page some time later
+    const spy = jest.spyOn(global, "fetch").mockResolvedValue({
+        text: async () => '<div class="col-md-10"><h1>Optimizando el cóctel</h1></div>'
+    });
+    try {
+        const ret = await getProblemSummaryHTML(868);
+        expect(ret).toContain("<h1>Optimizando el cóctel</h1>");
+        expect(ret).toContain('href="https://aceptaelreto.com/problem/statement.php?id=868"');
+    }
+    finally {
+        spy.mockRestore();
+    }
 });
 
 test('getProblemSummaryHTML: non existing problem', async () => {
